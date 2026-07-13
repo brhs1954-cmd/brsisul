@@ -69,7 +69,7 @@ export const ApiService = {
       const response = await fetch(GOOGLE_SHEET_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({ action: 'SAVE_PATH', ...path }),
+        body: JSON.stringify({ action: 'SAVE_PATH', path, ...path }),
       });
       const result = await response.json();
       return { success: result.result === 'success' };

@@ -191,7 +191,7 @@ function doPost(e) {
   }
 
   if (action === "SAVE_PATH") {
-    const p = params.path;
+    const p = params.path || params;
     if (targetSheet.getLastRow() === 0) targetSheet.appendRow(["id", "name", "type", "color", "points", "timestamp"]);
     targetSheet.appendRow([p.id, p.name, p.type, p.color, JSON.stringify(p.points), Utilities.formatDate(new Date(), "GMT+9", "yyyy-MM-dd HH:mm:ss")]);
     return ContentService.createTextOutput(JSON.stringify({result: "success"})).setMimeType(ContentService.MimeType.JSON);
