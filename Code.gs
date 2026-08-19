@@ -513,7 +513,7 @@ function doPost(e) {
       };
 
       if (params.category === "EMERGENCY_ALERT") {
-        sendEmailNotifications("응급알림", params.title, val.message || "응급 상황이 발생했습니다.");
+        sendEmailNotifications("응급알림", params.title, val.message || "현장 확인 및 신속한 조치가 필요합니다.", params.org, val);
       }
     }
     
@@ -565,7 +565,7 @@ function doPost(e) {
 /**
  * Helper to send email notifications to all emails in column F of 'info' sheet
  */
-function sendEmailNotifications(category, title, content) {
+function sendEmailNotifications(category, title, content, locationName, extraData) {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const infoSheet = ss.getSheetByName("info");
@@ -585,44 +585,137 @@ function sendEmailNotifications(category, title, content) {
 
     if (emails.length === 0) return;
 
-    const subject = `[보령학사 시설물 알림] ${category}: ${title}`;
     const appUrl = "https://brsisul.vercel.app";
+    const isEmergency = (category === "응급알림" || category === "EMERGENCY_ALERT");
     
-    // Background color based on category
-    const isEmergency = (category === "응급알림");
-    const headerBg = isEmergency ? "#e11d48" : "#2563eb";
-    const typeLabel = isEmergency ? "🚨 응급 상황 알림" : "📢 공지사항 알림";
+    const extra = extraData || {};
+    const facilityName = extra.facilityName || locationName || "시설물";
+    const detailLocation = extra.detailLocation || "";
+    const locationFull = extra.locationFull || (detailLocation ? (facilityName + " (" + detailLocation + ")") : facilityName);
+    const categoryName = extra.category || "긴급 상황";
+    const facilityId = extra.facilityId || "";
+    const usage = extra.usage || "";
+    const floors = extra.floors || "";
+    const timestamp = extra.timestamp || Utilities.formatDate(new Date(), "GMT+9", "yyyy-MM-dd HH:mm:ss");
+    
+    // Direct URL to building view if facilityId is present
+    const directFacilityUrl = facilityId ? (appUrl + "#building?id=" + facilityId) : appUrl;
 
-    const htmlBody = `
-      <div style="font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; background-color: #ffffff;">
-        <div style="background-color: ${headerBg}; padding: 30px 20px; text-align: center;">
-          <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.5px;">${typeLabel}</h1>
+    let subject = "";
+    let htmlBody = "";
+    let plainBody = "";
+
+    if (isEmergency) {
+      subject = "[보령학사 긴급알림] [발생위치: " + locationFull + "] [" + categoryName + "] 상황 전파";
+      
+      htmlBody = `
+      <div style="font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; max-width: 620px; margin: 0 auto; border: 1px solid #fda4af; border-radius: 16px; overflow: hidden; background-color: #ffffff;">
+        <!-- Emergency Banner Header -->
+        <div style="background-color: #e11d48; padding: 28px 20px; text-align: center;">
+          <span style="display: inline-block; background-color: rgba(255,255,255,0.2); color: #ffffff; padding: 4px 12px; border-radius: 9999px; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px;">EMERGENCY ALERT</span>
+          <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.5px;">[긴급] 보령학사 시설물 응급 상황 전파</h1>
         </div>
-        <div style="padding: 40px 30px;">
-          <div style="margin-bottom: 30px;">
-            <p style="color: #64748b; font-size: 14px; font-weight: 600; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;">알림 제목</p>
-            <h2 style="color: #1e293b; font-size: 20px; font-weight: 800; margin: 0; line-height: 1.4;">${title}</h2>
+
+        <div style="padding: 32px 26px;">
+          <!-- Location & Summary Box -->
+          <div style="background-color: #fff1f2; border: 2px solid #fecdd3; border-radius: 14px; padding: 20px; margin-bottom: 24px;">
+            <div style="margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed #f43f5e;">
+              <span style="background-color: #e11d48; color: #ffffff; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; margin-right: 6px;">발생 장소</span>
+              <strong style="color: #881337; font-size: 18px; font-weight: 800;">${locationFull}</strong>
+            </div>
+
+            <table style="width: 100%; border-collapse: collapse; font-size: 13.5px; color: #334155;">
+              <tr>
+                <td style="padding: 5px 0; font-weight: 700; width: 95px; color: #64748b;">📍 대상 시설:</td>
+                <td style="padding: 5px 0; font-weight: 700; color: #1e293b;">${facilityName} ${facilityId ? ('<span style="color:#94a3b8; font-size:12px;">(ID: ' + facilityId + ')</span>') : ''}</td>
+              </tr>
+              ${detailLocation ? `
+              <tr>
+                <td style="padding: 5px 0; font-weight: 700; color: #64748b;">📌 세부 위치:</td>
+                <td style="padding: 5px 0; font-weight: 800; color: #e11d48;">${detailLocation}</td>
+              </tr>` : ''}
+              <tr>
+                <td style="padding: 5px 0; font-weight: 700; color: #64748b;">🚨 상황 구분:</td>
+                <td style="padding: 5px 0;"><span style="background-color: #fee2e2; color: #b91c1c; padding: 2px 8px; border-radius: 4px; font-weight: 800; font-size: 12px;">${categoryName}</span></td>
+              </tr>
+              ${usage ? `
+              <tr>
+                <td style="padding: 5px 0; font-weight: 700; color: #64748b;">🏢 시설 정보:</td>
+                <td style="padding: 5px 0; color: #475569;">${usage} ${floors ? ('/ ' + floors) : ''}</td>
+              </tr>` : ''}
+              <tr>
+                <td style="padding: 5px 0; font-weight: 700; color: #64748b;">⏰ 전파 시각:</td>
+                <td style="padding: 5px 0; color: #475569;">${timestamp}</td>
+              </tr>
+            </table>
           </div>
-          
-          <div style="margin-bottom: 30px; background-color: #f8fafc; padding: 25px; border-radius: 12px; border-left: 4px solid ${headerBg};">
-            <p style="color: #64748b; font-size: 14px; font-weight: 600; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;">상세 내용</p>
-            <div style="color: #334155; font-size: 16px; line-height: 1.6; white-space: pre-wrap;">${content}</div>
+
+          <!-- Detailed Content -->
+          <div style="margin-bottom: 26px; background-color: #f8fafc; padding: 20px; border-radius: 12px; border-left: 4px solid #e11d48;">
+            <p style="color: #64748b; font-size: 13px; font-weight: 700; margin: 0 0 8px 0; text-transform: uppercase; letter-spacing: 0.5px;">📋 현장 상황 및 조치 요구사항</p>
+            <div style="color: #1e293b; font-size: 15px; line-height: 1.6; white-space: pre-wrap; font-weight: 500;">${content}</div>
           </div>
-          
-          <div style="text-align: center; margin-top: 40px;">
-            <a href="${appUrl}" style="display: inline-block; background-color: ${headerBg}; color: #ffffff; padding: 16px 32px; border-radius: 12px; text-decoration: none; font-weight: 800; font-size: 16px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);">시설물 관리 시스템 바로가기</a>
+
+          <!-- Action Buttons -->
+          <div style="text-align: center; margin-top: 30px;">
+            <a href="${directFacilityUrl}" style="display: inline-block; background-color: #e11d48; color: #ffffff; padding: 15px 26px; border-radius: 12px; text-decoration: none; font-weight: 800; font-size: 14.5px; margin: 4px; box-shadow: 0 4px 6px -1px rgba(225, 29, 72, 0.25);">📍 발생 위치 조감도/상세 바로가기</a>
+            <a href="${appUrl}" style="display: inline-block; background-color: #334155; color: #ffffff; padding: 15px 22px; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 14.5px; margin: 4px;">시스템 홈 바로가기</a>
           </div>
         </div>
-        <div style="background-color: #f1f5f9; padding: 20px; text-align: center;">
-          <p style="color: #94a3b8; font-size: 12px; margin: 0;">본 메일은 보령학사 시설물 통합관리 시스템에서 자동으로 발송되었습니다.</p>
-          <p style="color: #94a3b8; font-size: 12px; margin: 5px 0 0 0;">발송일시: ${new Date().toLocaleString('ko-KR')}</p>
+
+        <!-- Footer -->
+        <div style="background-color: #f1f5f9; padding: 18px; text-align: center; border-top: 1px solid #e2e8f0;">
+          <p style="color: #64748b; font-size: 12px; margin: 0; font-weight: 500;">본 메일은 보령학사 시설물 통합관리 시스템의 응급상황 알림망을 통해 자동 발송되었습니다.</p>
+          <p style="color: #94a3b8; font-size: 11px; margin: 4px 0 0 0;">발송일시: ${timestamp}</p>
         </div>
       </div>
-    `;
+      `;
 
-    const plainBody = `
-[보령학사 시설물 알림]
-${typeLabel}
+      plainBody = `
+[보령학사 긴급알림]
+발생위치: ${locationFull}
+상황구분: ${categoryName}
+전파시각: ${timestamp}
+
+[상세 내용]
+${content}
+
+[발생 위치 조감도/도면 확인 바로가기]
+${directFacilityUrl}
+      `;
+
+    } else {
+      subject = `[보령학사 시설물 알림] ${category}: ${title}`;
+      
+      htmlBody = `
+      <div style="font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; background-color: #ffffff;">
+        <div style="background-color: #2563eb; padding: 28px 20px; text-align: center;">
+          <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.5px;">📢 공지사항 알림</h1>
+        </div>
+        <div style="padding: 36px 28px;">
+          <div style="margin-bottom: 24px;">
+            <p style="color: #64748b; font-size: 13px; font-weight: 600; margin-bottom: 6px; text-transform: uppercase;">알림 제목</p>
+            <h2 style="color: #1e293b; font-size: 19px; font-weight: 800; margin: 0; line-height: 1.4;">${title}</h2>
+          </div>
+          
+          <div style="margin-bottom: 28px; background-color: #f8fafc; padding: 22px; border-radius: 12px; border-left: 4px solid #2563eb;">
+            <p style="color: #64748b; font-size: 13px; font-weight: 600; margin-bottom: 6px; text-transform: uppercase;">상세 내용</p>
+            <div style="color: #334155; font-size: 15px; line-height: 1.6; white-space: pre-wrap;">${content}</div>
+          </div>
+          
+          <div style="text-align: center; margin-top: 32px;">
+            <a href="${appUrl}" style="display: inline-block; background-color: #2563eb; color: #ffffff; padding: 15px 28px; border-radius: 12px; text-decoration: none; font-weight: 800; font-size: 15px; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);">시설물 관리 시스템 바로가기</a>
+          </div>
+        </div>
+        <div style="background-color: #f1f5f9; padding: 18px; text-align: center; border-top: 1px solid #e2e8f0;">
+          <p style="color: #94a3b8; font-size: 12px; margin: 0;">본 메일은 보령학사 시설물 통합관리 시스템에서 자동으로 발송되었습니다.</p>
+          <p style="color: #94a3b8; font-size: 11px; margin: 4px 0 0 0;">발송일시: ${new Date().toLocaleString('ko-KR')}</p>
+        </div>
+      </div>
+      `;
+
+      plainBody = `
+[보령학사 시설물 알림] 공지사항 알림
 
 제목: ${title}
 내용: ${content}
@@ -631,7 +724,8 @@ ${typeLabel}
 
 아래 링크를 클릭하여 시스템에서 상세 내용을 확인하세요.
 ${appUrl}
-    `;
+      `;
+    }
 
     GmailApp.sendEmail(emails.join(","), subject, plainBody, {
       htmlBody: htmlBody
