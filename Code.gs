@@ -609,56 +609,56 @@ function sendEmailNotifications(category, title, content, locationName, extraDat
       subject = "[보령학사 긴급알림] [발생위치: " + locationFull + "] [" + categoryName + "] 상황 전파";
       
       htmlBody = `
-      <div style="font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; max-width: 620px; margin: 0 auto; border: 1px solid #fda4af; border-radius: 16px; overflow: hidden; background-color: #ffffff;">
+      <div style="font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif; max-width: 620px; margin: 0 auto; border: 1px solid #fda4af; border-radius: 16px; overflow: hidden; background-color: #ffffff;">
         <!-- Emergency Banner Header -->
         <div style="background-color: #e11d48; padding: 28px 20px; text-align: center;">
-          <span style="display: inline-block; background-color: rgba(255,255,255,0.2); color: #ffffff; padding: 4px 12px; border-radius: 9999px; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px;">EMERGENCY ALERT</span>
+          <span style="display: inline-block; background-color: rgba(255,255,255,0.25); color: #ffffff; padding: 4px 14px; border-radius: 9999px; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px;">EMERGENCY ALERT</span>
           <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.5px;">[긴급] 보령학사 시설물 응급 상황 전파</h1>
         </div>
 
         <div style="padding: 32px 26px;">
           <!-- Location & Summary Box -->
           <div style="background-color: #fff1f2; border: 2px solid #fecdd3; border-radius: 14px; padding: 20px; margin-bottom: 24px;">
-            <div style="margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed #f43f5e;">
-              <span style="background-color: #e11d48; color: #ffffff; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; margin-right: 6px;">발생 장소</span>
+            <div style="margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px dashed #f43f5e;">
+              <span style="background-color: #e11d48; color: #ffffff; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; margin-right: 8px; display: inline-block;">발생 장소</span>
               <strong style="color: #881337; font-size: 18px; font-weight: 800;">${locationFull}</strong>
             </div>
 
             <table style="width: 100%; border-collapse: collapse; font-size: 13.5px; color: #334155;">
               <tr>
-                <td style="padding: 5px 0; font-weight: 700; width: 95px; color: #64748b;">📍 대상 시설:</td>
-                <td style="padding: 5px 0; font-weight: 700; color: #1e293b;">${facilityName} ${facilityId ? ('<span style="color:#94a3b8; font-size:12px;">(ID: ' + facilityId + ')</span>') : ''}</td>
+                <td style="padding: 6px 0; font-weight: 700; width: 90px; color: #64748b;">대상 시설:</td>
+                <td style="padding: 6px 0; font-weight: 700; color: #1e293b;">${facilityName} ${facilityId ? ('<span style="color:#94a3b8; font-size:12px; font-weight:normal;">(ID: ' + facilityId + ')</span>') : ''}</td>
               </tr>
               ${detailLocation ? `
               <tr>
-                <td style="padding: 5px 0; font-weight: 700; color: #64748b;">📌 세부 위치:</td>
-                <td style="padding: 5px 0; font-weight: 800; color: #e11d48;">${detailLocation}</td>
+                <td style="padding: 6px 0; font-weight: 700; color: #64748b;">세부 위치:</td>
+                <td style="padding: 6px 0; font-weight: 800; color: #e11d48;">${detailLocation}</td>
               </tr>` : ''}
               <tr>
-                <td style="padding: 5px 0; font-weight: 700; color: #64748b;">🚨 상황 구분:</td>
-                <td style="padding: 5px 0;"><span style="background-color: #fee2e2; color: #b91c1c; padding: 2px 8px; border-radius: 4px; font-weight: 800; font-size: 12px;">${categoryName}</span></td>
+                <td style="padding: 6px 0; font-weight: 700; color: #64748b;">상황 구분:</td>
+                <td style="padding: 6px 0;"><span style="background-color: #fee2e2; color: #b91c1c; padding: 3px 8px; border-radius: 4px; font-weight: 800; font-size: 12px; display: inline-block;">${categoryName}</span></td>
               </tr>
               ${usage ? `
               <tr>
-                <td style="padding: 5px 0; font-weight: 700; color: #64748b;">🏢 시설 정보:</td>
-                <td style="padding: 5px 0; color: #475569;">${usage} ${floors ? ('/ ' + floors) : ''}</td>
+                <td style="padding: 6px 0; font-weight: 700; color: #64748b;">시설 정보:</td>
+                <td style="padding: 6px 0; color: #475569;">${usage} ${floors ? ('/ ' + floors) : ''}</td>
               </tr>` : ''}
               <tr>
-                <td style="padding: 5px 0; font-weight: 700; color: #64748b;">⏰ 전파 시각:</td>
-                <td style="padding: 5px 0; color: #475569;">${timestamp}</td>
+                <td style="padding: 6px 0; font-weight: 700; color: #64748b;">전파 시각:</td>
+                <td style="padding: 6px 0; color: #475569;">${timestamp}</td>
               </tr>
             </table>
           </div>
 
           <!-- Detailed Content -->
           <div style="margin-bottom: 26px; background-color: #f8fafc; padding: 20px; border-radius: 12px; border-left: 4px solid #e11d48;">
-            <p style="color: #64748b; font-size: 13px; font-weight: 700; margin: 0 0 8px 0; text-transform: uppercase; letter-spacing: 0.5px;">📋 현장 상황 및 조치 요구사항</p>
+            <p style="color: #64748b; font-size: 13px; font-weight: 700; margin: 0 0 8px 0; text-transform: uppercase; letter-spacing: 0.5px;">현장 상황 및 조치 요구사항</p>
             <div style="color: #1e293b; font-size: 15px; line-height: 1.6; white-space: pre-wrap; font-weight: 500;">${content}</div>
           </div>
 
           <!-- Action Buttons -->
           <div style="text-align: center; margin-top: 30px;">
-            <a href="${directFacilityUrl}" style="display: inline-block; background-color: #e11d48; color: #ffffff; padding: 15px 26px; border-radius: 12px; text-decoration: none; font-weight: 800; font-size: 14.5px; margin: 4px; box-shadow: 0 4px 6px -1px rgba(225, 29, 72, 0.25);">📍 발생 위치 조감도/상세 바로가기</a>
+            <a href="${directFacilityUrl}" style="display: inline-block; background-color: #e11d48; color: #ffffff; padding: 15px 26px; border-radius: 12px; text-decoration: none; font-weight: 800; font-size: 14.5px; margin: 4px; box-shadow: 0 4px 6px -1px rgba(225, 29, 72, 0.25);">발생 위치 조감도/상세 바로가기</a>
             <a href="${appUrl}" style="display: inline-block; background-color: #334155; color: #ffffff; padding: 15px 22px; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 14.5px; margin: 4px;">시스템 홈 바로가기</a>
           </div>
         </div>
@@ -688,9 +688,9 @@ ${directFacilityUrl}
       subject = `[보령학사 시설물 알림] ${category}: ${title}`;
       
       htmlBody = `
-      <div style="font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; background-color: #ffffff;">
+      <div style="font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; background-color: #ffffff;">
         <div style="background-color: #2563eb; padding: 28px 20px; text-align: center;">
-          <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.5px;">📢 공지사항 알림</h1>
+          <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.5px;">[공지] 보령학사 시설물 공지사항 알림</h1>
         </div>
         <div style="padding: 36px 28px;">
           <div style="margin-bottom: 24px;">

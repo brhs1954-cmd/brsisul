@@ -149,48 +149,35 @@ const App: React.FC = () => {
 
   const refreshDataFromSheets = async () => {
     try {
-      let currentEqList: Equipment[] = [];
       // 개별 시트 12번 요청 대신 'all' 파라미터로 한 번에 모든 데이터를 가져와 연동 시간을 대폭 단축합니다.
-      const bulkData = await ApiService.fetchData("all");
+      let bulkData = await ApiService.fetchData("all");
       
       if (!bulkData || typeof bulkData !== 'object') {
-        console.warn("Bulk data fetch failed, trying individual sheets as fallback...");
-        // 폴백: 만약 bulkData가 실패하면 개별 요청 시도
-        const results = await Promise.all([
-          ApiService.fetchData("건축물관리"),
-          ApiService.fetchData("info"),
-          ApiService.fetchData("차량현황"),
-          ApiService.fetchData("설비관리"),
-          ApiService.fetchData("공지사항"),
-          ApiService.fetchData("관로관리"),
-          ApiService.fetchData("log"),
-          ApiService.fetchData("공사관리"),
-          ApiService.fetchData("공사실적"),
-          ApiService.fetchData("조경계획"),
-          ApiService.fetchData("조경관리"),
-          ApiService.fetchData("수질관리")
-        ]);
-        
-        processData(results[0], results[1], results[2], results[3], results[4], results[5], results[6], results[7], results[8], results[9], results[10], results[11]);
-        return;
+        console.warn("[App] Bulk data fetch returned null, retrying once...");
+        await new Promise(r => setTimeout(r, 1200));
+        bulkData = await ApiService.fetchData("all");
       }
 
-      processData(
-        bulkData["건축물관리"],
-        bulkData["info"],
-        bulkData["차량현황"],
-        bulkData["설비관리"],
-        bulkData["공지사항"],
-        bulkData["관로관리"],
-        bulkData["log"],
-        bulkData["공사관리"],
-        bulkData["공사실적"],
-        bulkData["조경계획"],
-        bulkData["조경관리"],
-        bulkData["수질관리"]
-      );
+      if (bulkData && typeof bulkData === 'object') {
+        processData(
+          bulkData["건축물관리"],
+          bulkData["info"],
+          bulkData["차량현황"],
+          bulkData["설비관리"],
+          bulkData["공지사항"],
+          bulkData["관로관리"],
+          bulkData["log"],
+          bulkData["공사관리"],
+          bulkData["공사실적"],
+          bulkData["조경계획"],
+          bulkData["조경관리"],
+          bulkData["수질관리"]
+        );
+      } else {
+        console.info("[App] Network offline or Google Sheets cold starting; using cached/default state.");
+      }
     } catch (error) {
-      console.error("❌ 데이터 새로고침 실패:", error);
+      console.warn("[App] 데이터 동기화 알림:", error);
     } finally {
       setIsInitialSyncing(false);
     }
