@@ -321,21 +321,21 @@ const BuildingManager: React.FC<BuildingManagerProps> = ({ facilities, onRefresh
                       </td>
 
                       {/* Actions */}
-                      <td className="px-6 py-5 text-right">
-                        <div className="flex items-center justify-end space-x-2">
+                      <td className="px-6 py-5 text-right whitespace-nowrap">
+                        <div className="flex items-center justify-end space-x-2 whitespace-nowrap">
                           <button 
                             onClick={() => onViewDetail?.(facility)}
-                            className="inline-flex items-center px-3 py-1.5 bg-slate-100 text-slate-500 rounded-xl hover:bg-blue-600 hover:text-white transition-all shadow-sm font-black text-[10px]"
+                            className="inline-flex items-center px-3 py-1.5 bg-slate-100 text-slate-500 rounded-xl hover:bg-blue-600 hover:text-white transition-all shadow-sm font-black text-[10px] whitespace-nowrap shrink-0"
                             title="시설 상세 정보 보기"
                           >
-                            <Eye className="w-3.5 h-3.5 mr-1.5" /> 상세보기
+                            <Eye className="w-3.5 h-3.5 mr-1.5 shrink-0" /> 상세보기
                           </button>
                           {canEdit(facility.name) && (
                             <button 
                               onClick={() => handleOpenEdit(facility, 'basic')}
-                              className="flex items-center px-4 py-2 bg-slate-900 text-white rounded-xl text-[10px] font-black hover:bg-amber-600 transition-all shadow-lg"
+                              className="inline-flex items-center px-4 py-2 bg-slate-900 text-white rounded-xl text-[10px] font-black hover:bg-amber-600 transition-all shadow-lg whitespace-nowrap shrink-0"
                             >
-                              수정 <Edit3 className="w-3 h-3 ml-1.5" />
+                              수정 <Edit3 className="w-3 h-3 ml-1.5 shrink-0" />
                             </button>
                           )}
                         </div>

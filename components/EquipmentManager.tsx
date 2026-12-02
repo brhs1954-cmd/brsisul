@@ -200,16 +200,16 @@ const EquipmentManager: React.FC<EquipmentManagerProps> = ({ equipment, onRefres
       {/* Equipment Table */}
       <div className="hidden md:block bg-white rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[1000px]">
+          <table className="w-full text-left border-collapse min-w-[1060px]">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-100">
-                <th className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center w-32">고유 ID</th>
-                <th className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">설비 기본 정보</th>
-                <th className="px-6 py-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">관리주체</th>
-                <th className="px-6 py-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">설치 및 주기</th>
-                <th className="px-6 py-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">주요 제원</th>
-                <th className="px-4 py-6 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">QR</th>
-                <th className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">기능</th>
+                <th className="px-4 lg:px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center w-20 whitespace-nowrap">고유 ID</th>
+                <th className="px-4 lg:px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">설비 기본 정보</th>
+                <th className="px-4 lg:px-5 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">관리주체</th>
+                <th className="px-4 lg:px-5 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">설치 및 주기</th>
+                <th className="px-4 lg:px-5 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">주요 제원</th>
+                <th className="px-3 lg:px-4 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center whitespace-nowrap">QR</th>
+                <th className="px-4 lg:px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right whitespace-nowrap">기능</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">
@@ -218,16 +218,16 @@ const EquipmentManager: React.FC<EquipmentManagerProps> = ({ equipment, onRefres
                   const displayImageUrl = getDisplayImageUrl(eq.photoUrl);
                   return (
                     <tr key={`${eq.id}-${index}`} className="hover:bg-amber-50/20 transition-all group animate-in fade-in slide-in-from-left-2 duration-300">
-                      <td className="px-8 py-6 text-center">
-                        <span className="px-3 py-1 bg-slate-100 text-slate-600 rounded-lg text-[10px] font-black tracking-tighter group-hover:bg-amber-100 group-hover:text-amber-700 transition-colors num-arial">
+                      <td className="px-4 lg:px-6 py-5 text-center whitespace-nowrap">
+                        <span className="inline-block px-3 py-1 bg-slate-100 text-slate-600 rounded-lg text-[10px] font-black tracking-tighter group-hover:bg-amber-100 group-hover:text-amber-700 transition-colors num-arial whitespace-nowrap">
                           {eq.id}
                         </span>
                       </td>
-                      <td className="px-8 py-6">
+                      <td className="px-4 lg:px-6 py-5">
                         <div className="flex items-center">
                           <button 
                             onClick={() => displayImageUrl && setPreviewImageUrl(displayImageUrl)}
-                            className="w-14 h-14 bg-slate-100 rounded-2xl mr-4 overflow-hidden flex items-center justify-center border border-slate-200 group-hover:border-amber-400 group-hover:shadow-lg transition-all shadow-inner relative cursor-zoom-in"
+                            className="w-14 h-14 bg-slate-100 rounded-2xl mr-3.5 overflow-hidden flex items-center justify-center border border-slate-200 group-hover:border-amber-400 group-hover:shadow-lg transition-all shadow-inner relative cursor-zoom-in shrink-0"
                             title="사진 크게 보기"
                           >
                             {displayImageUrl ? (
@@ -249,65 +249,65 @@ const EquipmentManager: React.FC<EquipmentManagerProps> = ({ equipment, onRefres
                                <Maximize2 className="w-5 h-5 text-white" />
                             </div>
                           </button>
-                          <div className="flex flex-col">
-                            <span className="text-sm font-black text-slate-800 tracking-tight group-hover:text-amber-700 transition-colors">{eq.name}</span>
-                            <span className="text-[10px] font-bold text-slate-400 mt-0.5 uppercase tracking-tighter">Asset Registry Active</span>
+                          <div className="flex flex-col min-w-0">
+                            <span className="text-sm font-black text-slate-800 tracking-tight group-hover:text-amber-700 transition-colors whitespace-nowrap">{eq.name}</span>
+                            <span className="text-[10px] font-bold text-slate-400 mt-0.5 uppercase tracking-tighter whitespace-nowrap">Asset Registry Active</span>
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-6">
-                        <div className="flex items-center text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-100 w-fit">
-                          <Building2 className="w-3.5 h-3.5 mr-2" />
+                      <td className="px-4 lg:px-5 py-5 whitespace-nowrap">
+                        <div className="inline-flex items-center text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-100 whitespace-nowrap">
+                          <Building2 className="w-3.5 h-3.5 mr-1.5 shrink-0" />
                           {eq.orgName || '미지정'}
                         </div>
                       </td>
-                      <td className="px-6 py-6">
+                      <td className="px-4 lg:px-5 py-5 whitespace-nowrap">
                         <div className="flex flex-col gap-1.5">
-                          <div className="flex items-center text-[11px] font-bold text-slate-600 num-arial">
-                            <Calendar className="w-3.5 h-3.5 mr-2 text-slate-300" />
+                          <div className="flex items-center text-[11px] font-bold text-slate-600 num-arial whitespace-nowrap">
+                            <Calendar className="w-3.5 h-3.5 mr-2 text-slate-300 shrink-0" />
                             {eq.installDate || '-'}
                           </div>
-                          <div className="flex items-center text-[11px] font-bold text-amber-600">
-                            <RefreshCw className="w-3.5 h-3.5 mr-2 text-amber-400" />
+                          <div className="flex items-center text-[11px] font-bold text-amber-600 whitespace-nowrap">
+                            <RefreshCw className="w-3.5 h-3.5 mr-2 text-amber-400 shrink-0" />
                             주기: <span className="num-arial ml-1">{eq.cycle || '-'}</span>
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-6">
+                      <td className="px-4 lg:px-5 py-5">
                         <p className="text-[11px] font-medium text-slate-500 line-clamp-2 max-w-[200px] leading-relaxed">
                           {eq.specs || '제원 정보 없음'}
                         </p>
                       </td>
-                      <td className="px-4 py-6 text-center">
+                      <td className="px-3 lg:px-4 py-5 text-center whitespace-nowrap">
                         <button 
                           onClick={() => setQrItem(eq)}
-                          className="p-2.5 bg-slate-100 text-slate-500 hover:bg-amber-100 hover:text-amber-600 rounded-xl transition-all shadow-sm"
+                          className="p-2.5 bg-slate-100 text-slate-500 hover:bg-amber-100 hover:text-amber-600 rounded-xl transition-all shadow-sm shrink-0"
                           title="설비 및 시설물 QR 코드 생성"
                         >
                           <QrCode className="w-4 h-4" />
                         </button>
                       </td>
-                      <td className="px-8 py-6 text-right">
-                        <div className="flex items-center justify-end space-x-2">
+                      <td className="px-4 lg:px-6 py-5 text-right whitespace-nowrap">
+                        <div className="flex items-center justify-end space-x-2 whitespace-nowrap">
                           <button 
                             onClick={() => onViewDetail?.(eq)}
-                            className="inline-flex items-center px-3 py-1.5 bg-slate-100 text-slate-500 rounded-xl hover:bg-blue-600 hover:text-white transition-all shadow-sm font-black text-[10px]"
+                            className="inline-flex items-center px-3 py-2 bg-slate-100 text-slate-500 rounded-xl hover:bg-blue-600 hover:text-white transition-all shadow-sm font-black text-[11px] whitespace-nowrap shrink-0"
                             title="설비 상세 정보 보기"
                           >
-                            <Eye className="w-3.5 h-3.5 mr-1.5" /> 상세보기
+                            <Eye className="w-3.5 h-3.5 mr-1.5 shrink-0" /> 상세보기
                           </button>
                           <button 
                             onClick={() => setEditingEq(eq)}
-                            className="p-2.5 bg-slate-100 text-slate-500 hover:bg-amber-100 hover:text-amber-600 rounded-xl transition-all shadow-sm"
+                            className="p-2.5 bg-slate-100 text-slate-500 hover:bg-amber-100 hover:text-amber-600 rounded-xl transition-all shadow-sm shrink-0"
                             title="수정 및 사진 업로드"
                           >
                             <Edit3 className="w-4 h-4" />
                           </button>
                           <button 
                             onClick={() => openManual(eq.manualUrl)}
-                            className="px-5 py-2.5 bg-slate-900 text-white rounded-xl text-[10px] font-black hover:bg-amber-600 transition-all shadow-md active:scale-95 flex items-center"
+                            className="px-4 py-2 bg-slate-900 text-white rounded-xl text-[11px] font-black hover:bg-amber-600 transition-all shadow-md active:scale-95 inline-flex items-center whitespace-nowrap shrink-0"
                           >
-                            <FileText className="w-3.5 h-3.5 mr-2" />
+                            <FileText className="w-3.5 h-3.5 mr-1.5 shrink-0" />
                             매뉴얼
                           </button>
                         </div>
@@ -317,7 +317,7 @@ const EquipmentManager: React.FC<EquipmentManagerProps> = ({ equipment, onRefres
                 })
               ) : (
                 <tr>
-                  <td colSpan={6} className="px-6 py-40 text-center text-slate-400">
+                  <td colSpan={7} className="px-6 py-40 text-center text-slate-400">
                     일치하는 설비가 없습니다.
                   </td>
                 </tr>
