@@ -105,7 +105,7 @@ const EquipmentManager: React.FC<EquipmentManagerProps> = ({ equipment, onRefres
           </button>
           <div className="px-4 md:px-6 py-2 bg-slate-900 text-white rounded-2xl text-center shadow-lg shadow-slate-200 border border-white/10">
              <p className="text-[9px] font-black text-slate-400 uppercase mb-0.5 tracking-widest">Active Assets</p>
-             <p className="text-base md:text-lg font-black tabular-nums">{equipment.length} 개</p>
+             <p className="text-base md:text-lg font-black"><span className="num-arial">{equipment.length}</span> 개</p>
           </div>
         </div>
       </div>
@@ -150,12 +150,12 @@ const EquipmentManager: React.FC<EquipmentManagerProps> = ({ equipment, onRefres
                     </button>
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400">
-                        <span className="tabular-nums">{eq.id}</span>
+                        <span className="num-arial">{eq.id}</span>
                         <span>·</span>
                         <span className="text-blue-600 truncate">{eq.orgName || '미지정'}</span>
                       </div>
                       <h3 className="text-sm font-black text-slate-900 truncate">{eq.name}</h3>
-                      <p className="text-xs text-slate-500 truncate">주기: {eq.cycle || '-'} · 설치: {eq.installDate || '-'}</p>
+                      <p className="text-xs text-slate-500 truncate">주기: <span className="num-arial">{eq.cycle || '-'}</span> · 설치: <span className="num-arial">{eq.installDate || '-'}</span></p>
                     </div>
                   </div>
                   <button
@@ -219,7 +219,7 @@ const EquipmentManager: React.FC<EquipmentManagerProps> = ({ equipment, onRefres
                   return (
                     <tr key={`${eq.id}-${index}`} className="hover:bg-amber-50/20 transition-all group animate-in fade-in slide-in-from-left-2 duration-300">
                       <td className="px-8 py-6 text-center">
-                        <span className="px-3 py-1 bg-slate-100 text-slate-600 rounded-lg text-[10px] font-black tracking-tighter group-hover:bg-amber-100 group-hover:text-amber-700 transition-colors">
+                        <span className="px-3 py-1 bg-slate-100 text-slate-600 rounded-lg text-[10px] font-black tracking-tighter group-hover:bg-amber-100 group-hover:text-amber-700 transition-colors num-arial">
                           {eq.id}
                         </span>
                       </td>
@@ -263,13 +263,13 @@ const EquipmentManager: React.FC<EquipmentManagerProps> = ({ equipment, onRefres
                       </td>
                       <td className="px-6 py-6">
                         <div className="flex flex-col gap-1.5">
-                          <div className="flex items-center text-[11px] font-bold text-slate-600">
+                          <div className="flex items-center text-[11px] font-bold text-slate-600 num-arial">
                             <Calendar className="w-3.5 h-3.5 mr-2 text-slate-300" />
                             {eq.installDate || '-'}
                           </div>
                           <div className="flex items-center text-[11px] font-bold text-amber-600">
                             <RefreshCw className="w-3.5 h-3.5 mr-2 text-amber-400" />
-                            주기: {eq.cycle || '-'}
+                            주기: <span className="num-arial ml-1">{eq.cycle || '-'}</span>
                           </div>
                         </div>
                       </td>

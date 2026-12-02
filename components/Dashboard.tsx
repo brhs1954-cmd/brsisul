@@ -242,7 +242,7 @@ const Dashboard: React.FC<DashboardProps> = ({
             </span>
           </div>
           <p className="text-[11px] font-bold text-slate-400">건축물 현황</p>
-          <p className="text-2xl font-black text-slate-900 mt-0.5">{facilities.length} 개동</p>
+          <p className="text-2xl font-black text-slate-900 mt-0.5"><span className="num-arial">{facilities.length}</span> 개동</p>
         </button>
 
         <button
@@ -256,7 +256,7 @@ const Dashboard: React.FC<DashboardProps> = ({
             <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">QR 연동</span>
           </div>
           <p className="text-[11px] font-bold text-slate-400">등록 설비 자산</p>
-          <p className="text-2xl font-black text-slate-900 mt-0.5">{equipment.length} 종</p>
+          <p className="text-2xl font-black text-slate-900 mt-0.5"><span className="num-arial">{equipment.length}</span> 종</p>
         </button>
 
         <button
@@ -270,7 +270,7 @@ const Dashboard: React.FC<DashboardProps> = ({
             <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-blue-50 text-blue-600">차기검사 추적</span>
           </div>
           <p className="text-[11px] font-bold text-slate-400">보유 차량</p>
-          <p className="text-2xl font-black text-slate-900 mt-0.5">{vehicles.length} 대</p>
+          <p className="text-2xl font-black text-slate-900 mt-0.5"><span className="num-arial">{vehicles.length}</span> 대</p>
         </button>
 
         <div className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm text-left">
@@ -289,7 +289,7 @@ const Dashboard: React.FC<DashboardProps> = ({
             </span>
           </div>
           <p className="text-[11px] font-bold text-slate-400">도래·임박 점검</p>
-          <p className="text-2xl font-black text-slate-900 mt-0.5">{inspectionAlerts.length} 건</p>
+          <p className="text-2xl font-black text-slate-900 mt-0.5"><span className="num-arial">{inspectionAlerts.length}</span> 건</p>
         </div>
       </div>
 
@@ -305,7 +305,7 @@ const Dashboard: React.FC<DashboardProps> = ({
             </p>
           </div>
           <span className="text-[11px] font-black text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl w-fit">
-            모니터링 중 {inspectionAlerts.length}건
+            모니터링 중 <span className="num-arial">{inspectionAlerts.length}</span>건
           </span>
         </div>
 
@@ -339,13 +339,13 @@ const Dashboard: React.FC<DashboardProps> = ({
                       {alert.category === 'building' && <Building2 className="w-3.5 h-3.5 text-emerald-500" />}
                       {alert.title}
                     </span>
-                    <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black ${badgeColor}`}>{badgeText}</span>
+                    <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black num-arial ${badgeColor}`}>{badgeText}</span>
                   </div>
                   <div>
                     <p className="text-sm font-black text-slate-900 group-hover:text-blue-600 transition-colors truncate">
                       {alert.targetName}
                     </p>
-                    <p className="text-[11px] text-slate-500 font-medium mt-0.5 truncate">{alert.detail}</p>
+                    <p className="text-[11px] text-slate-500 font-medium mt-0.5 truncate num-arial">{alert.detail}</p>
                   </div>
                   <div className="flex items-center justify-end text-[10px] font-black text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity">
                     해당 메뉴로 이동 <ArrowRight className="w-3 h-3 ml-1" />
@@ -408,7 +408,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                 <BarChart data={chartData}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                   <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fontWeight: 600, fill: '#64748b' }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fontWeight: 600, fill: '#64748b' }} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fontWeight: 600, fill: '#64748b', fontFamily: 'Arial, sans-serif' }} />
                   <Tooltip
                     cursor={{ fill: '#f8fafc' }}
                     contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)', fontWeight: 700 }}
@@ -427,8 +427,8 @@ const Dashboard: React.FC<DashboardProps> = ({
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={budgetChartData}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fontWeight: 600, fill: '#64748b' }} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fontWeight: 600, fill: '#64748b' }} />
+                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fontWeight: 600, fill: '#64748b', fontFamily: 'Arial, sans-serif' }} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fontWeight: 600, fill: '#64748b', fontFamily: 'Arial, sans-serif' }} />
                     <Tooltip
                       cursor={{ fill: '#f8fafc' }}
                       contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)', fontWeight: 700 }}
@@ -448,8 +448,8 @@ const Dashboard: React.FC<DashboardProps> = ({
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={waterTrendData}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                    <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 12, fontWeight: 600, fill: '#64748b' }} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fontWeight: 600, fill: '#64748b' }} />
+                    <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 12, fontWeight: 600, fill: '#64748b', fontFamily: 'Arial, sans-serif' }} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fontWeight: 600, fill: '#64748b', fontFamily: 'Arial, sans-serif' }} />
                     <Tooltip contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)', fontWeight: 700 }} />
                     <Line type="monotone" dataKey="ph" name="pH" stroke="#3b82f6" strokeWidth={2.5} dot={{ r: 4 }} />
                     <Line type="monotone" dataKey="chlorine" name="잔류염소(mg/L)" stroke="#10b981" strokeWidth={2.5} dot={{ r: 4 }} />
@@ -496,7 +496,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                       <h4 className="text-xs font-bold text-slate-800 group-hover:text-blue-600 transition-colors line-clamp-2">
                         {notice.title}
                       </h4>
-                      <p className="text-[10px] text-slate-400 mt-2 font-medium">{notice.date}</p>
+                      <p className="text-[10px] text-slate-400 mt-2 font-medium num-arial">{notice.date}</p>
                     </div>
                   ))
                 ) : (

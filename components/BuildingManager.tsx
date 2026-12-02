@@ -121,7 +121,7 @@ const BuildingManager: React.FC<BuildingManagerProps> = ({ facilities, onRefresh
             동기화
           </button>
           <div className="flex items-center px-4 py-2 bg-blue-50 text-blue-600 rounded-2xl border border-blue-100 text-[10px] font-black uppercase tracking-tighter">
-            Total: {filteredBuildings.length} Units
+            Total: <span className="num-arial mx-1">{filteredBuildings.length}</span> Units
           </div>
         </div>
       </div>
@@ -155,7 +155,7 @@ const BuildingManager: React.FC<BuildingManagerProps> = ({ facilities, onRefresh
                     </button>
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400">
-                        <span className="tabular-nums">{facility.id}</span>
+                        <span className="num-arial">{facility.id}</span>
                         <span>·</span>
                         <span className={grade.color}>안전 {facility.buildingInfo?.safetyGrade || 'A'}등급</span>
                       </div>
@@ -172,10 +172,10 @@ const BuildingManager: React.FC<BuildingManagerProps> = ({ facilities, onRefresh
                   </button>
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-xs text-slate-600 pt-2 border-t border-slate-100">
-                  <div><span className="text-slate-400">규모:</span> {facility.buildingInfo?.floors || '-'}</div>
-                  <div><span className="text-slate-400">연면적:</span> {facility.buildingInfo?.area || '-'}</div>
+                  <div><span className="text-slate-400">규모:</span> <span className="num-arial">{facility.buildingInfo?.floors || '-'}</span></div>
+                  <div><span className="text-slate-400">연면적:</span> <span className="num-arial">{facility.buildingInfo?.area || '-'}</span></div>
                   <div className="col-span-2 text-emerald-700 font-bold">
-                    최근 점검: {facility.buildingInfo?.lastSafetyCheck || '-'}
+                    최근 점검: <span className="num-arial">{facility.buildingInfo?.lastSafetyCheck || '-'}</span>
                   </div>
                 </div>
                 <div className="flex gap-2 pt-1">
@@ -228,7 +228,7 @@ const BuildingManager: React.FC<BuildingManagerProps> = ({ facilities, onRefresh
                     <tr key={`${facility.id}-${index}`} className="hover:bg-blue-50/30 transition-colors group">
                       {/* ID */}
                       <td className="px-6 py-5 text-center">
-                        <span className="inline-block px-2 py-1 bg-slate-100 text-slate-500 rounded text-[10px] font-black tabular-nums">
+                        <span className="inline-block px-2 py-1 bg-slate-100 text-slate-500 rounded text-[10px] font-black num-arial">
                           {facility.id}
                         </span>
                       </td>
@@ -265,7 +265,7 @@ const BuildingManager: React.FC<BuildingManagerProps> = ({ facilities, onRefresh
                           </button>
                           <div className="flex flex-col">
                             <span className="text-sm font-black text-slate-800 group-hover:text-blue-600 transition-colors tracking-tight">{facility.name}</span>
-                            <span className="text-[10px] font-bold text-slate-400 flex items-center mt-0.5 tabular-nums">
+                            <span className="text-[10px] font-bold text-slate-400 flex items-center mt-0.5 num-arial">
                               <Clock className="w-2.5 h-2.5 mr-1" /> {facility.buildingInfo?.completionDate || '준공일 미상'}
                             </span>
                           </div>
@@ -290,11 +290,11 @@ const BuildingManager: React.FC<BuildingManagerProps> = ({ facilities, onRefresh
                       {/* Scale & Area */}
                       <td className="px-6 py-5">
                         <div className="flex items-center space-x-4">
-                           <div className="flex items-center text-[11px] font-bold text-slate-600">
+                           <div className="flex items-center text-[11px] font-bold text-slate-600 num-arial">
                              <Layers className="w-3.5 h-3.5 mr-1.5 text-slate-300" />
                              {facility.buildingInfo?.floors}
                            </div>
-                           <div className="flex items-center text-[11px] font-bold text-slate-600 tabular-nums">
+                           <div className="flex items-center text-[11px] font-bold text-slate-600 num-arial">
                              <Ruler className="w-3.5 h-3.5 mr-1.5 text-slate-300" />
                              {facility.buildingInfo?.area}
                            </div>
@@ -303,7 +303,7 @@ const BuildingManager: React.FC<BuildingManagerProps> = ({ facilities, onRefresh
 
                       {/* Last Check */}
                       <td className="px-6 py-5">
-                        <div className="flex items-center text-[11px] font-black text-emerald-600 tabular-nums">
+                        <div className="flex items-center text-[11px] font-black text-emerald-600 num-arial">
                           <ShieldCheck className="w-3.5 h-3.5 mr-1.5" />
                           {facility.buildingInfo?.lastSafetyCheck}
                         </div>

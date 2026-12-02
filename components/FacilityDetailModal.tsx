@@ -214,7 +214,7 @@ const FacilityDetailModal: React.FC<FacilityDetailModalProps> = ({
                 </span>
               </div>
               <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-0.5 truncate">
-                Facility Master Control · ID: {facility.id}
+                Facility Master Control · ID: <span className="num-arial">{facility.id}</span>
               </p>
             </div>
           </div>
@@ -341,11 +341,11 @@ const FacilityDetailModal: React.FC<FacilityDetailModalProps> = ({
                     <div className="grid grid-cols-2 gap-2">
                       <div>
                         <p className="text-[9px] text-slate-400 font-bold mb-0.5">연면적</p>
-                        <p className="text-xs font-bold text-slate-800">{info?.area || '-'}</p>
+                        <p className="text-xs font-bold text-slate-800 num-arial">{info?.area || '-'}</p>
                       </div>
                       <div>
                         <p className="text-[9px] text-slate-400 font-bold mb-0.5">규모 (층수)</p>
-                        <p className="text-xs font-bold text-slate-800">{info?.floors || '-'}</p>
+                        <p className="text-xs font-bold text-slate-800 num-arial">{info?.floors || '-'}</p>
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
@@ -357,7 +357,7 @@ const FacilityDetailModal: React.FC<FacilityDetailModalProps> = ({
                       </div>
                       <div>
                         <p className="text-[9px] text-slate-400 font-bold mb-0.5">최종 점검일</p>
-                        <p className="text-xs font-bold text-slate-800">{info?.lastSafetyCheck || '-'}</p>
+                        <p className="text-xs font-bold text-slate-800 num-arial">{info?.lastSafetyCheck || '-'}</p>
                       </div>
                     </div>
                   </div>
@@ -376,11 +376,11 @@ const FacilityDetailModal: React.FC<FacilityDetailModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                 <div className="flex-1">
                   <p className="text-[9px] text-slate-400 font-bold mb-0.5">평가액 (Valuation)</p>
-                  <p className="text-sm font-black text-slate-800 tabular-nums">{formatCurrency(info?.valuation)}</p>
+                  <p className="text-sm font-black text-slate-800 num-arial">{formatCurrency(info?.valuation)}</p>
                 </div>
                 <div className="flex-1">
                   <p className="text-[9px] text-slate-400 font-bold mb-0.5">장부가액 (Book Value)</p>
-                  <p className="text-sm font-black text-amber-600 tabular-nums">{formatCurrency(info?.bookValue)}</p>
+                  <p className="text-sm font-black text-amber-600 num-arial">{formatCurrency(info?.bookValue)}</p>
                 </div>
               </div>
             </div>
@@ -504,7 +504,7 @@ const FacilityDetailModal: React.FC<FacilityDetailModalProps> = ({
                       <div className="flex-1">
                         <p className="text-xs font-bold text-slate-800 leading-snug">{log.description}</p>
                         <div className="mt-2 flex items-center justify-between text-[10px] text-slate-500">
-                          <span className="font-semibold">{log.date}</span>
+                          <span className="font-semibold num-arial">{log.date}</span>
                           <span className="flex items-center font-bold text-slate-400 uppercase tracking-tighter">
                             <User className="w-3 h-3 mr-1" /> {log.worker}
                           </span>
@@ -571,7 +571,7 @@ const FacilityDetailModal: React.FC<FacilityDetailModalProps> = ({
                       <div className="p-2 bg-slate-50 rounded-lg mr-3">{getFileIcon(doc.type)}</div>
                       <div className="flex-1 min-w-0">
                         <p className="text-[11px] font-bold text-slate-800 truncate">{doc.name}</p>
-                        <p className="text-[9px] text-slate-400">{doc.uploadDate}</p>
+                        <p className="text-[9px] text-slate-400 num-arial">{doc.uploadDate}</p>
                       </div>
                       <ArrowUpRight className="w-3 h-3 text-slate-300 group-hover:text-blue-500 transition-all" />
                     </div>

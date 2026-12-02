@@ -165,7 +165,7 @@ const EmergencyAlertModal: React.FC<EmergencyAlertModalProps> = ({
                   <div className="space-y-0.5 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="font-black text-rose-900">{currentFacility.name}</span>
-                      <span className="text-[10px] bg-rose-200/70 text-rose-800 font-black px-1.5 py-0.5 rounded">ID: {currentFacility.id}</span>
+                      <span className="text-[10px] bg-rose-200/70 text-rose-800 font-black px-1.5 py-0.5 rounded num-arial">ID: {currentFacility.id}</span>
                     </div>
                     <p className="text-[11px] text-slate-500">
                       {currentFacility.buildingInfo?.usage ? `용도: ${currentFacility.buildingInfo.usage}` : ''} 
@@ -239,7 +239,7 @@ const EmergencyAlertModal: React.FC<EmergencyAlertModalProps> = ({
              <div className="flex items-center justify-between mb-2.5">
                 <div className="flex items-center space-x-2">
                   <Users className="w-4 h-4 text-slate-400" />
-                  <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">전파 대상자 ({contacts.length}명)</span>
+                  <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">전파 대상자 (<span className="num-arial">{contacts.length}</span>명)</span>
                 </div>
                 <span className="text-[10px] font-bold text-rose-500">Google info 시트 연동</span>
              </div>

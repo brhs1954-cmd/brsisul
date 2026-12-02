@@ -143,7 +143,7 @@ const VehicleManager: React.FC<VehicleManagerProps> = ({ vehicles, onRefresh }) 
           </button>
           <div className="px-5 py-2 bg-blue-600 text-white rounded-2xl text-center shadow-lg shadow-blue-100 border border-white/10">
              <p className="text-[9px] font-black text-blue-100 uppercase mb-0.5 tracking-widest">Master Fleet</p>
-             <p className="text-base md:text-lg font-black tabular-nums">{stats.total} 대</p>
+             <p className="text-base md:text-lg font-black"><span className="num-arial">{stats.total}</span> 대</p>
           </div>
         </div>
       </div>
@@ -174,19 +174,19 @@ const VehicleManager: React.FC<VehicleManagerProps> = ({ vehicles, onRefresh }) 
         <div className="grid grid-cols-2 gap-4 lg:col-span-2">
           <div className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between group hover:border-blue-400 transition-all">
             <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center mb-3"><Bus className="w-5 h-5" /></div>
-            <div><p className="text-[10px] font-black text-slate-400 uppercase mb-1">대형/승합</p><p className="text-2xl font-black text-slate-900">{stats.typeCounts.BUS + stats.typeCounts.VAN} 대</p></div>
+            <div><p className="text-[10px] font-black text-slate-400 uppercase mb-1">대형/승합</p><p className="text-2xl font-black text-slate-900"><span className="num-arial">{stats.typeCounts.BUS + stats.typeCounts.VAN}</span> 대</p></div>
           </div>
           <div className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between group hover:border-emerald-400 transition-all">
             <div className="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center mb-3"><Car className="w-5 h-5" /></div>
-            <div><p className="text-[10px] font-black text-slate-400 uppercase mb-1">일반승용</p><p className="text-2xl font-black text-slate-900">{stats.typeCounts.CAR} 대</p></div>
+            <div><p className="text-[10px] font-black text-slate-400 uppercase mb-1">일반승용</p><p className="text-2xl font-black text-slate-900"><span className="num-arial">{stats.typeCounts.CAR}</span> 대</p></div>
           </div>
           <div className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between group hover:border-amber-400 transition-all">
             <div className="w-10 h-10 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center mb-3"><Zap className="w-5 h-5" /></div>
-            <div><p className="text-[10px] font-black text-slate-400 uppercase mb-1">특수/작업</p><p className="text-2xl font-black text-slate-900">{stats.typeCounts.SPECIAL} 대</p></div>
+            <div><p className="text-[10px] font-black text-slate-400 uppercase mb-1">특수/작업</p><p className="text-2xl font-black text-slate-900"><span className="num-arial">{stats.typeCounts.SPECIAL}</span> 대</p></div>
           </div>
           <div className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between group hover:border-rose-400 transition-all">
             <div className="w-10 h-10 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center mb-3"><AlertCircle className="w-5 h-5" /></div>
-            <div><p className="text-[10px] font-black text-slate-400 uppercase mb-1">정비 대상</p><p className="text-2xl font-black text-rose-600">{stats.statusCounts.REPAIR} 대</p></div>
+            <div><p className="text-[10px] font-black text-slate-400 uppercase mb-1">정비 대상</p><p className="text-2xl font-black text-rose-600"><span className="num-arial">{stats.statusCounts.REPAIR}</span> 대</p></div>
           </div>
         </div>
       </div>
@@ -228,13 +228,13 @@ const VehicleManager: React.FC<VehicleManagerProps> = ({ vehicles, onRefresh }) 
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400">
-                      <span className="tabular-nums">#{index + 1}</span>
+                      <span className="num-arial">#{index + 1}</span>
                       <span>·</span>
                       <span className="text-blue-600">{vehicle.orgName || '미지정'}</span>
                       <span>·</span>
                       <span className={status.color}>{status.label}</span>
                     </div>
-                    <h3 className="text-base font-black text-slate-900 tabular-nums mt-0.5">{vehicle.plateNumber || '-'}</h3>
+                    <h3 className="text-base font-black text-slate-900 num-arial mt-0.5">{vehicle.plateNumber || '-'}</h3>
                     <p className="text-xs text-slate-500">{vehicle.model || '-'} · {vehicle.ownerInfo || '-'}</p>
                   </div>
                   <button
@@ -283,11 +283,11 @@ const VehicleManager: React.FC<VehicleManagerProps> = ({ vehicles, onRefresh }) 
                   
                   return (
                     <tr key={`${vehicle.id}-${index}`} className="hover:bg-blue-50/20 transition-all group animate-in fade-in slide-in-from-left-2 duration-300">
-                      <td className="px-8 py-6 text-center text-[10px] font-black text-slate-300">{index + 1}</td>
+                      <td className="px-8 py-6 text-center text-[10px] font-black text-slate-300 num-arial">{index + 1}</td>
                       <td className="px-8 py-6">
                         <div className="flex items-center">
                           <div className="p-2.5 bg-slate-100 rounded-xl mr-4 group-hover:bg-white transition-colors"><Car className="w-4 h-4 text-slate-400" /></div>
-                          <span className="text-sm font-black text-slate-800 tracking-tight">
+                          <span className="text-sm font-black text-slate-800 tracking-tight num-arial">
                             {vehicle.plateNumber || '-'}
                           </span>
                         </div>

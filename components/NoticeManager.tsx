@@ -348,7 +348,7 @@ const NoticeManager: React.FC<NoticeManagerProps> = ({ notices, onRefresh, onVie
                           {notice.category}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-[11px] font-bold text-slate-400">
+                      <td className="px-6 py-4 text-[11px] font-bold text-slate-400 num-arial">
                         {notice.date}
                       </td>
                       <td className="px-6 py-4">

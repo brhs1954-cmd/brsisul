@@ -52,7 +52,7 @@ const ParkingManager: React.FC = () => {
               <div className="space-y-4">
                 <div className="flex justify-between items-end">
                   <span className="text-sm font-bold text-slate-500">점유율</span>
-                  <span className={`text-xl font-black ${textColor}`}>{Math.round(occupancyRate)}%</span>
+                  <span className={`text-xl font-black num-arial ${textColor}`}>{Math.round(occupancyRate)}%</span>
                 </div>
                 
                 {/* Progress Bar */}
@@ -66,15 +66,15 @@ const ParkingManager: React.FC = () => {
                 <div className="grid grid-cols-3 gap-2 pt-2">
                   <div className="text-center">
                     <p className="text-[10px] text-slate-400 font-bold mb-1">전체</p>
-                    <p className="text-sm font-bold text-slate-800">{area.totalSpots}</p>
+                    <p className="text-sm font-bold text-slate-800 num-arial">{area.totalSpots}</p>
                   </div>
                   <div className="text-center border-x border-slate-100">
                     <p className="text-[10px] text-slate-400 font-bold mb-1">잔여</p>
-                    <p className="text-sm font-bold text-slate-800">{area.totalSpots - area.occupiedSpots}</p>
+                    <p className="text-sm font-bold text-slate-800 num-arial">{area.totalSpots - area.occupiedSpots}</p>
                   </div>
                   <div className="text-center">
                     <p className="text-[10px] text-slate-400 font-bold mb-1">장애인 전용</p>
-                    <p className="text-sm font-bold text-blue-600">{area.disabledSpots}</p>
+                    <p className="text-sm font-bold text-blue-600 num-arial">{area.disabledSpots}</p>
                   </div>
                 </div>
               </div>

@@ -400,14 +400,14 @@ const HistoryTable: React.FC<HistoryTableProps> = ({ title, type, facilities, re
                   <span className="font-bold text-blue-700">
                     {type === 'construction_results' ? record.type || '일반' : record.facilityName}
                   </span>
-                  <span className="tabular-nums">{record.date || record.period}</span>
+                  <span className="num-arial">{record.date || record.period}</span>
                 </div>
                 <div className="text-sm font-bold text-slate-900">
                   {type === 'water_quality' ? (
                     <div className="space-y-1">
                       {record.remarks && <div>{record.remarks}</div>}
                       {(!record.remarks || record.ph) && (
-                        <div className="text-xs font-medium text-slate-600 tabular-nums">
+                        <div className="text-xs font-medium text-slate-600 num-arial">
                           pH {record.ph} · 잔류염소 {record.chlorine} · 탁도 {record.turbidity} · {record.temperature}°C
                         </div>
                       )}
@@ -419,7 +419,7 @@ const HistoryTable: React.FC<HistoryTableProps> = ({ title, type, facilities, re
                 <div className="flex items-center justify-between text-xs text-slate-500">
                   <span>{record.worker || record.contractor || '-'}</span>
                   {type === 'construction_results' && (
-                    <span className="font-bold text-emerald-700 tabular-nums">정산 {formatCurrency(record.settlement)}</span>
+                    <span className="font-bold text-emerald-700 num-arial">정산 {formatCurrency(record.settlement)}</span>
                   )}
                 </div>
                 <div className="flex flex-wrap gap-2 pt-1">
@@ -482,7 +482,7 @@ const HistoryTable: React.FC<HistoryTableProps> = ({ title, type, facilities, re
               {filteredRecords.map((record: any, index: number) => (
                 <tr key={`${record.id}-${index}`} className="hover:bg-slate-50/80 transition-colors group">
                   <td className="px-6 py-4">
-                    <div className="flex items-center text-sm text-slate-600 font-medium">
+                    <div className="flex items-center text-sm text-slate-600 font-medium num-arial">
                       <Calendar className="w-4 h-4 mr-2 text-slate-300" />
                       {record.date || record.period}
                     </div>
@@ -498,7 +498,7 @@ const HistoryTable: React.FC<HistoryTableProps> = ({ title, type, facilities, re
                         <div className="space-y-1">
                           {record.remarks && <div className="text-slate-900 font-bold mb-1">{record.remarks}</div>}
                           {(!record.remarks || record.ph) && (
-                            <div className="flex flex-wrap gap-2 text-[10px]">
+                            <div className="flex flex-wrap gap-2 text-[10px] num-arial">
                               <span className="bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100 font-bold text-blue-600">pH {record.ph}</span>
                               <span className="bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100 font-bold text-emerald-600">Cl {record.chlorine}</span>
                               <span className="bg-amber-50 px-1.5 py-0.5 rounded border border-amber-100 font-bold text-amber-600">Turb {record.turbidity}</span>
@@ -520,7 +520,7 @@ const HistoryTable: React.FC<HistoryTableProps> = ({ title, type, facilities, re
                   {type === 'construction_results' && (
                     <>
                       <td className="px-6 py-4">
-                        <div className="text-sm font-bold text-emerald-600">{formatCurrency(record.settlement)}</div>
+                        <div className="text-sm font-bold text-emerald-600 num-arial">{formatCurrency(record.settlement)}</div>
                       </td>
                       <td className="px-6 py-4">
                         <div className="text-xs text-slate-500 line-clamp-1">{record.remarks || '-'}</div>
@@ -982,7 +982,7 @@ const HistoryTable: React.FC<HistoryTableProps> = ({ title, type, facilities, re
                   <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center">
                     <Calendar className="w-3.5 h-3.5 mr-1.5" /> {type === 'construction_results' ? '연도별' : '날짜 / 기간'}
                   </p>
-                  <p className="text-base font-black text-slate-800">{selectedRecord.year || selectedRecord.date || '-'}</p>
+                  <p className="text-base font-black text-slate-800 num-arial">{selectedRecord.year || selectedRecord.date || '-'}</p>
                 </div>
                 <div className="space-y-1.5 p-5 bg-slate-50 rounded-2xl border border-slate-100">
                   <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center">
@@ -1015,25 +1015,25 @@ const HistoryTable: React.FC<HistoryTableProps> = ({ title, type, facilities, re
                   <div className="grid grid-cols-2 gap-4">
                     <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                       <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">사업량</p>
-                      <p className="text-sm font-bold text-slate-700">{selectedRecord.amount || '-'}</p>
+                      <p className="text-sm font-bold text-slate-700 num-arial">{selectedRecord.amount || '-'}</p>
                     </div>
                     <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                       <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">정산액</p>
-                      <p className="text-sm font-bold text-emerald-600">{formatCurrency(selectedRecord.settlement)}</p>
+                      <p className="text-sm font-bold text-emerald-600 num-arial">{formatCurrency(selectedRecord.settlement)}</p>
                     </div>
                   </div>
                   <div className="grid grid-cols-3 gap-4">
                     <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                       <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">예산액(설계)</p>
-                      <p className="text-sm font-bold text-slate-600">{formatCurrency(selectedRecord.budget)}</p>
+                      <p className="text-sm font-bold text-slate-600 num-arial">{formatCurrency(selectedRecord.budget)}</p>
                     </div>
                     <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                       <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">계약액</p>
-                      <p className="text-sm font-bold text-slate-600">{formatCurrency(selectedRecord.contractPrice)}</p>
+                      <p className="text-sm font-bold text-slate-600 num-arial">{formatCurrency(selectedRecord.contractPrice)}</p>
                     </div>
                     <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                       <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">설계변경</p>
-                      <p className="text-sm font-bold text-slate-600">{formatCurrency(selectedRecord.designChange)}</p>
+                      <p className="text-sm font-bold text-slate-600 num-arial">{formatCurrency(selectedRecord.designChange)}</p>
                     </div>
                   </div>
                   <div className="p-6 bg-slate-50 rounded-2xl border border-slate-100">
@@ -1113,7 +1113,7 @@ const HistoryTable: React.FC<HistoryTableProps> = ({ title, type, facilities, re
                           {m.icon}
                           <span className="ml-1 text-[8px] font-black uppercase tracking-tighter">{m.label}</span>
                         </div>
-                        <p className={`text-lg font-black ${m.color}`}>
+                        <p className={`text-lg font-black num-arial ${m.color}`}>
                           {m.value || '-'}
                           {m.value && m.unit && <span className="text-[10px] ml-0.5 opacity-60 font-bold">{m.unit}</span>}
                         </p>

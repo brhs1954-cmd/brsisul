@@ -1124,7 +1124,7 @@ const App: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-2 ml-auto">
                   {formattedSyncTime && (
-                    <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 bg-white px-3 py-2 rounded-xl border border-slate-200 tabular-nums">
+                    <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 bg-white px-3 py-2 rounded-xl border border-slate-200 num-arial">
                       <Clock className="w-3.5 h-3.5 text-slate-400" /> {formattedSyncTime} 동기화
                     </span>
                   )}

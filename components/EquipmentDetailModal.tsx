@@ -58,7 +58,7 @@ const EquipmentDetailModal: React.FC<EquipmentDetailModalProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-lg sm:text-xl font-black tracking-tight truncate">{equipment.name}</h2>
-                <span className="px-2 py-0.5 bg-white/10 border border-white/30 text-white rounded text-[9px] font-black uppercase shrink-0">
+                <span className="px-2 py-0.5 bg-white/10 border border-white/30 text-white rounded text-[9px] font-black uppercase shrink-0 num-arial">
                   {equipment.id}
                 </span>
               </div>
@@ -132,14 +132,14 @@ const EquipmentDetailModal: React.FC<EquipmentDetailModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
                     <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">설치 일자</p>
-                    <div className="flex items-center text-sm font-bold text-slate-800">
+                    <div className="flex items-center text-sm font-bold text-slate-800 num-arial">
                       <Calendar className="w-4 h-4 mr-2 text-amber-500" />
                       {equipment.installDate || '-'}
                     </div>
                   </div>
                   <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
                     <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">관리 주기</p>
-                    <div className="flex items-center text-sm font-bold text-slate-800">
+                    <div className="flex items-center text-sm font-bold text-slate-800 num-arial">
                       <Settings className="w-4 h-4 mr-2 text-emerald-500" />
                       {equipment.cycle || '-'}
                     </div>
@@ -164,7 +164,7 @@ const EquipmentDetailModal: React.FC<EquipmentDetailModalProps> = ({
                   </div>
                   {equipment.asTel && (
                     <div className="text-[11px] font-bold text-slate-500 flex items-center pl-6">
-                      연락처: {equipment.asTel}
+                      연락처: <span className="num-arial ml-1">{equipment.asTel}</span>
                     </div>
                   )}
                 </div>

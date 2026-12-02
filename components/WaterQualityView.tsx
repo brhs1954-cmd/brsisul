@@ -280,7 +280,7 @@ const WaterQualityView: React.FC<WaterQualityViewProps> = ({ facilities, equipme
               <div className="p-1.5 bg-slate-50 rounded-lg">{item.icon}</div>
               <span className="ml-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">{item.label}</span>
             </div>
-            <p className="text-xs font-bold text-slate-800 mt-auto tracking-tight">관리 기준: {item.standard}</p>
+            <p className="text-xs font-bold text-slate-800 mt-auto tracking-tight">관리 기준: <span className="num-arial">{item.standard}</span></p>
           </div>
         ))}
       </div>
@@ -312,8 +312,8 @@ const WaterQualityView: React.FC<WaterQualityViewProps> = ({ facilities, equipme
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={trendChartData}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="date" tick={{ fontSize: 11, fontWeight: 600, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fontWeight: 600, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 11, fontWeight: 600, fill: '#64748b', fontFamily: 'Arial, sans-serif' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fontWeight: 600, fill: '#64748b', fontFamily: 'Arial, sans-serif' }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={{ borderRadius: '14px', border: 'none', boxShadow: '0 10px 25px -5px rgb(0 0 0 / 0.1)', fontSize: '12px', fontWeight: 700 }} />
                 <Legend wrapperStyle={{ fontSize: '12px', fontWeight: 700 }} />
                 <ReferenceLine y={8.5} stroke="#ef4444" strokeDasharray="4 4" />
@@ -394,7 +394,7 @@ const WaterQualityView: React.FC<WaterQualityViewProps> = ({ facilities, equipme
                         )}
                       </div>
                     <p className="text-[10px] text-slate-400 flex items-center mt-1 font-bold">
-                      <Clock className="w-3 h-3 mr-1" /> 최종 측정: {metrics.date}
+                      <Clock className="w-3 h-3 mr-1" /> 최종 측정: <span className="num-arial ml-1">{metrics.date}</span>
                     </p>
                   </div>
                   <div className="p-3 bg-blue-600/20 rounded-2xl border border-blue-500/30">
@@ -432,7 +432,7 @@ const WaterQualityView: React.FC<WaterQualityViewProps> = ({ facilities, equipme
                          <Building2 className="w-3.5 h-3.5 mr-2 text-slate-300" /> {tank.orgName}
                        </div>
                        <div className="flex items-center text-[11px] font-bold text-slate-600">
-                         <Calendar className="w-3.5 h-3.5 mr-2 text-slate-300" /> 주기: {tank.cycle}
+                         <Calendar className="w-3.5 h-3.5 mr-2 text-slate-300" /> 주기: <span className="num-arial ml-1">{tank.cycle}</span>
                        </div>
                     </div>
                   </div>
@@ -443,7 +443,7 @@ const WaterQualityView: React.FC<WaterQualityViewProps> = ({ facilities, equipme
                       <div className="space-y-2">
                         <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">pH Level</p>
                         <div className="flex items-end justify-between">
-                          <span className="text-2xl font-black text-slate-800 tracking-tighter">{metrics.ph.toFixed(1)}</span>
+                          <span className="text-2xl font-black text-slate-800 tracking-tighter num-arial">{metrics.ph.toFixed(1)}</span>
                           <span className="text-[10px] font-black text-emerald-500 uppercase">Excellent</span>
                         </div>
                         <div className="h-2 bg-slate-100 rounded-full overflow-hidden shadow-inner">
@@ -453,7 +453,7 @@ const WaterQualityView: React.FC<WaterQualityViewProps> = ({ facilities, equipme
                       <div className="space-y-2">
                         <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Temperature</p>
                         <div className="flex items-end justify-between">
-                          <span className="text-2xl font-black text-slate-800 tracking-tighter">{metrics.temperature.toFixed(1)}°</span>
+                          <span className="text-2xl font-black text-slate-800 tracking-tighter num-arial">{metrics.temperature.toFixed(1)}°</span>
                           <span className="text-[10px] font-black text-slate-400 uppercase">Optimal</span>
                         </div>
                         <div className="h-2 bg-slate-100 rounded-full overflow-hidden shadow-inner">
@@ -468,14 +468,14 @@ const WaterQualityView: React.FC<WaterQualityViewProps> = ({ facilities, equipme
                            <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-2 shadow-sm"></div>
                            <span className="text-xs font-black text-slate-700">잔류염소 (Chlorine)</span>
                          </div>
-                         <span className="text-sm font-black text-slate-900">{metrics.chlorine.toFixed(2)} <span className="text-[9px] text-slate-400 ml-1 font-bold tracking-tight">mg/L</span></span>
+                         <span className="text-sm font-black text-slate-900 num-arial">{metrics.chlorine.toFixed(2)} <span className="text-[9px] text-slate-400 ml-1 font-bold tracking-tight">mg/L</span></span>
                        </div>
                        <div className="flex items-center justify-between">
                          <div className="flex items-center">
                            <div className="w-2.5 h-2.5 rounded-full bg-blue-400 mr-2 shadow-sm"></div>
                            <span className="text-xs font-black text-slate-700">탁도 (Turbidity)</span>
                          </div>
-                         <span className="text-sm font-black text-slate-900">{metrics.turbidity.toFixed(3)} <span className="text-[9px] text-slate-400 ml-1 font-bold tracking-tight">NTU</span></span>
+                         <span className="text-sm font-black text-slate-900 num-arial">{metrics.turbidity.toFixed(3)} <span className="text-[9px] text-slate-400 ml-1 font-bold tracking-tight">NTU</span></span>
                        </div>
                     </div>
 

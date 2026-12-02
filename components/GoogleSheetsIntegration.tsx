@@ -66,7 +66,7 @@ const GoogleSheetsIntegration: React.FC = () => {
       
       <div className="mt-6 pt-6 border-t border-emerald-100 grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="flex items-center text-[10px] font-bold text-emerald-700">
-          <ShieldCheck className="w-3.5 h-3.5 mr-1.5" /> 최종 연동 확인: {lastSync}
+          <ShieldCheck className="w-3.5 h-3.5 mr-1.5" /> 최종 연동 확인: <span className="num-arial ml-1">{lastSync}</span>
         </div>
         <div className="flex items-center text-[10px] font-bold text-emerald-700">
           <CheckCircle2 className="w-3.5 h-3.5 mr-1.5" /> 데이터 암호화 전송 (HTTPS/TLS)
