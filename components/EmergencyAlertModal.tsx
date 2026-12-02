@@ -24,6 +24,8 @@ import { formatTimestampToKST } from '../lib/dateUtils';
 interface EmergencyAlertModalProps {
   facilities: Hotspot[];
   contacts: any[];
+  initialFacilityId?: string;
+  initialDetailLocation?: string;
   onClose: () => void;
 }
 
@@ -36,9 +38,15 @@ const CATEGORIES = [
   { id: 'other', name: '기타 긴급', icon: <AlertTriangle className="w-4 h-4 text-slate-400" /> },
 ];
 
-const EmergencyAlertModal: React.FC<EmergencyAlertModalProps> = ({ facilities, contacts, onClose }) => {
-  const [selectedFacility, setSelectedFacility] = useState('');
-  const [detailLocation, setDetailLocation] = useState('');
+const EmergencyAlertModal: React.FC<EmergencyAlertModalProps> = ({
+  facilities,
+  contacts,
+  initialFacilityId = '',
+  initialDetailLocation = '',
+  onClose,
+}) => {
+  const [selectedFacility, setSelectedFacility] = useState(initialFacilityId);
+  const [detailLocation, setDetailLocation] = useState(initialDetailLocation);
   const [selectedCategory, setSelectedCategory] = useState('');
   const [message, setMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);

@@ -5,11 +5,22 @@
 }
 
 /* Global Styles */
+html,
 body {
   margin: 0;
   padding: 0;
   font-family: var(--font-sans);
   background-color: #f8fafc;
+  overscroll-behavior-y: contain;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Pull to Refresh Customization */

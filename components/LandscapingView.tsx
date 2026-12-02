@@ -78,17 +78,17 @@ const LandscapingView: React.FC<LandscapingViewProps> = ({ facilities, plans, lo
     <div className="space-y-10 animate-in fade-in slide-in-from-top-4 duration-700">
       {/* 월별 조경관리 계획 섹션 */}
       <section>
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
-            <h2 className="text-2xl font-black text-slate-900 flex items-center">
-              <Calendar className="w-6 h-6 mr-2 text-emerald-600" /> 월별 조경관리 연간 계획
+            <h2 className="text-xl sm:text-2xl font-black text-slate-900 flex items-center">
+              <Calendar className="w-5 h-5 sm:w-6 sm:h-6 mr-2 text-emerald-600 shrink-0" /> 월별 조경관리 연간 계획
             </h2>
-            <p className="text-sm text-slate-500 mt-1">보령학사 단지 내 수목 및 녹지 공간의 최적 상태 유지를 위한 연간 일정입니다.</p>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1">보령학사 단지 내 수목 및 녹지 공간의 최적 상태 유지를 위한 연간 일정입니다.</p>
           </div>
           {!isEditing ? (
             <button 
               onClick={() => setIsEditing(true)}
-              className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-black text-slate-600 hover:bg-slate-50 transition-all flex items-center shadow-sm"
+              className="self-start sm:self-auto px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-black text-slate-600 hover:bg-slate-50 transition-all flex items-center shadow-sm shrink-0"
             >
               <Edit3 className="w-4 h-4 mr-2" /> 계획 수정하기
             </button>

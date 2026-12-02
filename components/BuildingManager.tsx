@@ -23,10 +23,12 @@ import {
   Maximize2,
   X,
   Image as ImageIcon,
-  QrCode
+  QrCode,
+  Printer
 } from 'lucide-react';
 import BuildingEditModal from './BuildingEditModal';
 import QRCodeModal from './QRCodeModal';
+import QRBatchPrintModal from './QRBatchPrintModal';
 import { getDisplayImageUrl } from '../lib/imageUtils';
 
 interface BuildingManagerProps {
@@ -43,6 +45,7 @@ const BuildingManager: React.FC<BuildingManagerProps> = ({ facilities, onRefresh
   const [searchQuery, setSearchQuery] = useState('');
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
   const [qrItem, setQrItem] = useState<Hotspot | null>(null);
+  const [isBatchQrOpen, setIsBatchQrOpen] = useState(false);
 
   const handleManualSync = async () => {
     setIsSyncing(true);
@@ -106,6 +109,13 @@ const BuildingManager: React.FC<BuildingManagerProps> = ({ facilities, onRefresh
           )}
         </div>
         <div className="flex gap-2 w-full md:w-auto">
+          <button
+            onClick={() => setIsBatchQrOpen(true)}
+            className="flex-1 md:flex-none flex items-center justify-center px-5 py-3 bg-slate-900 text-white rounded-2xl text-xs font-black transition-all hover:bg-blue-600"
+          >
+            <Printer className="w-4 h-4 mr-2" />
+            QR 일괄 인쇄
+          </button>
           <button onClick={handleManualSync} disabled={isSyncing} className="flex-1 md:flex-none flex items-center justify-center px-6 py-3 bg-white text-slate-600 border border-slate-200 rounded-2xl text-xs font-black transition-all hover:bg-slate-50 disabled:opacity-50">
             <RefreshCw className={`w-4 h-4 mr-2 ${isSyncing ? 'animate-spin' : ''}`} />
             동기화
@@ -116,8 +126,86 @@ const BuildingManager: React.FC<BuildingManagerProps> = ({ facilities, onRefresh
         </div>
       </div>
 
-      {/* 테이블 레이아웃 */}
-      <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+      {/* 모바일 카드 레이아웃 */}
+      <div className="md:hidden space-y-3">
+        {filteredBuildings.length > 0 ? (
+          filteredBuildings.map((facility, index) => {
+            const grade = getGradeUI(facility.buildingInfo?.safetyGrade || 'A');
+            return (
+              <div key={`${facility.id}-m-${index}`} className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-xs">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <button
+                      onClick={() => {
+                        const url = getDisplayImageUrl(facility.buildingInfo?.photoUrl);
+                        if (url) setPreviewImageUrl(url);
+                      }}
+                      className="w-12 h-12 bg-slate-100 rounded-xl overflow-hidden flex items-center justify-center border border-slate-200 shrink-0"
+                    >
+                      {facility.buildingInfo?.photoUrl ? (
+                        <img
+                          src={getDisplayImageUrl(facility.buildingInfo.photoUrl)!}
+                          alt={facility.name}
+                          className="w-full h-full object-cover"
+                          referrerPolicy="no-referrer"
+                        />
+                      ) : (
+                        <Building2 className="w-5 h-5 text-slate-300" />
+                      )}
+                    </button>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400">
+                        <span className="tabular-nums">{facility.id}</span>
+                        <span>·</span>
+                        <span className={grade.color}>안전 {facility.buildingInfo?.safetyGrade || 'A'}등급</span>
+                      </div>
+                      <h3 className="text-sm font-black text-slate-900 truncate">{facility.name}</h3>
+                      <p className="text-xs text-slate-500 truncate">{facility.buildingInfo?.usage || '주요용도 미상'}</p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setQrItem(facility)}
+                    className="min-h-[40px] min-w-[40px] flex items-center justify-center bg-slate-100 text-slate-600 hover:bg-blue-100 hover:text-blue-600 rounded-xl shrink-0"
+                    title="QR 코드"
+                  >
+                    <QrCode className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-xs text-slate-600 pt-2 border-t border-slate-100">
+                  <div><span className="text-slate-400">규모:</span> {facility.buildingInfo?.floors || '-'}</div>
+                  <div><span className="text-slate-400">연면적:</span> {facility.buildingInfo?.area || '-'}</div>
+                  <div className="col-span-2 text-emerald-700 font-bold">
+                    최근 점검: {facility.buildingInfo?.lastSafetyCheck || '-'}
+                  </div>
+                </div>
+                <div className="flex gap-2 pt-1">
+                  <button
+                    onClick={() => onViewDetail?.(facility)}
+                    className="flex-1 min-h-[40px] inline-flex items-center justify-center bg-slate-100 text-slate-700 rounded-xl hover:bg-blue-600 hover:text-white font-black text-xs"
+                  >
+                    <Eye className="w-3.5 h-3.5 mr-1.5" /> 상세보기
+                  </button>
+                  {canEdit(facility.name) && (
+                    <button
+                      onClick={() => handleOpenEdit(facility, 'basic')}
+                      className="flex-1 min-h-[40px] inline-flex items-center justify-center bg-slate-900 text-white rounded-xl text-xs font-black hover:bg-amber-600"
+                    >
+                      <Edit3 className="w-3.5 h-3.5 mr-1.5" /> 수정
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })
+        ) : (
+          <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm font-bold text-slate-400">
+            일치하는 건축물 데이터가 없습니다
+          </div>
+        )}
+      </div>
+
+      {/* 데스크톱 테이블 레이아웃 */}
+      <div className="hidden md:block bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[1000px]">
             <thead>
@@ -140,7 +228,7 @@ const BuildingManager: React.FC<BuildingManagerProps> = ({ facilities, onRefresh
                     <tr key={`${facility.id}-${index}`} className="hover:bg-blue-50/30 transition-colors group">
                       {/* ID */}
                       <td className="px-6 py-5 text-center">
-                        <span className="inline-block px-2 py-1 bg-slate-100 text-slate-500 rounded text-[10px] font-black">
+                        <span className="inline-block px-2 py-1 bg-slate-100 text-slate-500 rounded text-[10px] font-black tabular-nums">
                           {facility.id}
                         </span>
                       </td>
@@ -177,7 +265,7 @@ const BuildingManager: React.FC<BuildingManagerProps> = ({ facilities, onRefresh
                           </button>
                           <div className="flex flex-col">
                             <span className="text-sm font-black text-slate-800 group-hover:text-blue-600 transition-colors tracking-tight">{facility.name}</span>
-                            <span className="text-[10px] font-bold text-slate-400 flex items-center mt-0.5">
+                            <span className="text-[10px] font-bold text-slate-400 flex items-center mt-0.5 tabular-nums">
                               <Clock className="w-2.5 h-2.5 mr-1" /> {facility.buildingInfo?.completionDate || '준공일 미상'}
                             </span>
                           </div>
@@ -206,7 +294,7 @@ const BuildingManager: React.FC<BuildingManagerProps> = ({ facilities, onRefresh
                              <Layers className="w-3.5 h-3.5 mr-1.5 text-slate-300" />
                              {facility.buildingInfo?.floors}
                            </div>
-                           <div className="flex items-center text-[11px] font-bold text-slate-600">
+                           <div className="flex items-center text-[11px] font-bold text-slate-600 tabular-nums">
                              <Ruler className="w-3.5 h-3.5 mr-1.5 text-slate-300" />
                              {facility.buildingInfo?.area}
                            </div>
@@ -215,7 +303,7 @@ const BuildingManager: React.FC<BuildingManagerProps> = ({ facilities, onRefresh
 
                       {/* Last Check */}
                       <td className="px-6 py-5">
-                        <div className="flex items-center text-[11px] font-black text-emerald-600">
+                        <div className="flex items-center text-[11px] font-black text-emerald-600 tabular-nums">
                           <ShieldCheck className="w-3.5 h-3.5 mr-1.5" />
                           {facility.buildingInfo?.lastSafetyCheck}
                         </div>
@@ -257,7 +345,7 @@ const BuildingManager: React.FC<BuildingManagerProps> = ({ facilities, onRefresh
                 })
               ) : (
                 <tr>
-                  <td colSpan={7} className="px-6 py-24 text-center">
+                  <td colSpan={8} className="px-6 py-24 text-center">
                     <div className="flex flex-col items-center">
                       <Search className="w-12 h-12 text-slate-100 mb-4" />
                       <p className="text-sm font-black text-slate-400 uppercase tracking-widest">일치하는 건축물 데이터가 없습니다</p>
@@ -310,6 +398,19 @@ const BuildingManager: React.FC<BuildingManagerProps> = ({ facilities, onRefresh
           id={qrItem.id} 
           type="building" 
           onClose={() => setQrItem(null)} 
+        />
+      )}
+
+      {isBatchQrOpen && (
+        <QRBatchPrintModal
+          title="건축물 자산"
+          items={filteredBuildings.map(f => ({
+            id: f.id,
+            title: f.name,
+            subtitle: f.buildingInfo?.usage || f.buildingInfo?.address,
+            type: 'building'
+          }))}
+          onClose={() => setIsBatchQrOpen(false)}
         />
       )}
 

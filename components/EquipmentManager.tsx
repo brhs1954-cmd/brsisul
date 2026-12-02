@@ -21,10 +21,12 @@ import {
   X,
   PlusCircle,
   Eye,
-  QrCode
+  QrCode,
+  Printer
 } from 'lucide-react';
 import EquipmentEditModal from './EquipmentEditModal';
 import QRCodeModal from './QRCodeModal';
+import QRBatchPrintModal from './QRBatchPrintModal';
 import { getDisplayImageUrl } from '../lib/imageUtils';
 
 interface EquipmentManagerProps {
@@ -39,6 +41,7 @@ const EquipmentManager: React.FC<EquipmentManagerProps> = ({ equipment, onRefres
   const [editingEq, setEditingEq] = useState<Equipment | null>(null);
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
   const [qrItem, setQrItem] = useState<Equipment | null>(null);
+  const [isBatchQrOpen, setIsBatchQrOpen] = useState(false);
 
   const filteredEquipment = useMemo(() => {
     const term = searchQuery.trim().toLowerCase();
@@ -69,39 +72,46 @@ const EquipmentManager: React.FC<EquipmentManagerProps> = ({ equipment, onRefres
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       {/* Upper Panel */}
-      <div className="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="flex items-center space-x-5">
-          <div className="bg-amber-500 p-4 rounded-2xl shadow-xl shadow-amber-100">
-            <Zap className="w-8 h-8 text-white" />
+      <div className="bg-white p-5 md:p-8 rounded-3xl md:rounded-[2.5rem] shadow-sm border border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4 md:gap-6">
+        <div className="flex items-center space-x-4 md:space-x-5">
+          <div className="bg-amber-500 p-3 md:p-4 rounded-2xl shadow-xl shadow-amber-100 shrink-0">
+            <Zap className="w-6 h-6 md:w-8 md:h-8 text-white" />
           </div>
           <div>
-            <h2 className="text-2xl font-black text-slate-900 tracking-tight">지능형 설비(구축물) 자산 관리</h2>
-            <p className="text-sm text-slate-500 font-medium mt-1">
+            <h2 className="text-lg md:text-2xl font-black text-slate-900 tracking-tight">지능형 설비(구축물) 자산 관리</h2>
+            <p className="text-xs md:text-sm text-slate-500 font-medium mt-1">
               고유 ID 기반으로 정밀 관리되는 보령학사 설비 마스터 리스트입니다.
             </p>
           </div>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-2 md:gap-3">
+          <button
+            onClick={() => setIsBatchQrOpen(true)}
+            className="min-h-[40px] px-4 md:px-5 py-2.5 bg-slate-900 text-white rounded-2xl font-black text-xs hover:bg-blue-600 transition-all flex items-center shadow-lg"
+          >
+            <Printer className="w-4 h-4 mr-1.5" />
+            QR 일괄 인쇄
+          </button>
           <button 
             onClick={() => setEditingEq({ id: '', name: '', location: '', orgName: '', installDate: '', specs: '', cycle: '', manualUrl: '', photoUrl: '', asCompany: '', asTel: '', remarks: '', x: 50, y: 50 } as any)}
-            className="px-5 py-3 bg-amber-500 text-white rounded-2xl font-black text-xs hover:bg-amber-600 transition-all flex items-center shadow-lg shadow-amber-100"
+            className="min-h-[40px] px-4 md:px-5 py-2.5 bg-amber-500 text-white rounded-2xl font-black text-xs hover:bg-amber-600 transition-all flex items-center shadow-lg shadow-amber-100"
           >
-            <PlusCircle className="w-4 h-4 mr-2" />
+            <PlusCircle className="w-4 h-4 mr-1.5" />
             신규 설비 등록
           </button>
-          <button onClick={handleManualSync} disabled={isSyncing} className="px-5 py-3 bg-white text-blue-600 rounded-2xl font-black text-xs border border-blue-100 hover:bg-blue-50 transition-all flex items-center shadow-sm">
-            <RefreshCw className={`w-4 h-4 mr-2 ${isSyncing ? 'animate-spin' : ''}`} /> 
+          <button onClick={handleManualSync} disabled={isSyncing} className="min-h-[40px] px-4 md:px-5 py-2.5 bg-white text-blue-600 rounded-2xl font-black text-xs border border-blue-100 hover:bg-blue-50 transition-all flex items-center shadow-sm">
+            <RefreshCw className={`w-4 h-4 mr-1.5 ${isSyncing ? 'animate-spin' : ''}`} /> 
             시트 동기화
           </button>
-          <div className="px-6 py-3 bg-slate-900 text-white rounded-2xl text-center shadow-lg shadow-slate-200 border border-white/10">
+          <div className="px-4 md:px-6 py-2 bg-slate-900 text-white rounded-2xl text-center shadow-lg shadow-slate-200 border border-white/10">
              <p className="text-[9px] font-black text-slate-400 uppercase mb-0.5 tracking-widest">Active Assets</p>
-             <p className="text-lg font-black">{equipment.length} 개</p>
+             <p className="text-base md:text-lg font-black tabular-nums">{equipment.length} 개</p>
           </div>
         </div>
       </div>
 
       {/* Search Engine UI */}
-      <div className="bg-white p-5 rounded-[1.5rem] shadow-sm border border-slate-100 flex flex-col md:flex-row items-center gap-4 sticky top-0 z-10">
+      <div className="bg-white p-4 md:p-5 rounded-2xl md:rounded-[1.5rem] shadow-sm border border-slate-100 flex flex-col md:flex-row items-center gap-4">
         <div className="relative flex-1 w-full">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-amber-500" />
           <input 
@@ -119,8 +129,76 @@ const EquipmentManager: React.FC<EquipmentManagerProps> = ({ equipment, onRefres
         </div>
       </div>
 
+      {/* Mobile Card List */}
+      <div className="md:hidden space-y-3">
+        {filteredEquipment.length > 0 ? (
+          filteredEquipment.map((eq, index) => {
+            const displayImageUrl = getDisplayImageUrl(eq.photoUrl);
+            return (
+              <div key={`${eq.id}-m-${index}`} className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-xs">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <button
+                      onClick={() => displayImageUrl && setPreviewImageUrl(displayImageUrl)}
+                      className="w-12 h-12 bg-slate-100 rounded-xl overflow-hidden flex items-center justify-center border border-slate-200 shrink-0"
+                    >
+                      {displayImageUrl ? (
+                        <img src={displayImageUrl} alt={eq.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                      ) : (
+                        <Settings className="w-5 h-5 text-slate-300" />
+                      )}
+                    </button>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400">
+                        <span className="tabular-nums">{eq.id}</span>
+                        <span>·</span>
+                        <span className="text-blue-600 truncate">{eq.orgName || '미지정'}</span>
+                      </div>
+                      <h3 className="text-sm font-black text-slate-900 truncate">{eq.name}</h3>
+                      <p className="text-xs text-slate-500 truncate">주기: {eq.cycle || '-'} · 설치: {eq.installDate || '-'}</p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setQrItem(eq)}
+                    className="min-h-[40px] min-w-[40px] flex items-center justify-center bg-slate-100 text-slate-600 hover:bg-amber-100 hover:text-amber-700 rounded-xl shrink-0"
+                    title="QR 코드"
+                  >
+                    <QrCode className="w-4 h-4" />
+                  </button>
+                </div>
+                {eq.specs && <p className="text-xs text-slate-600 line-clamp-2 pt-2 border-t border-slate-100">{eq.specs}</p>}
+                <div className="flex gap-2 pt-1">
+                  <button
+                    onClick={() => onViewDetail?.(eq)}
+                    className="flex-1 min-h-[40px] inline-flex items-center justify-center bg-slate-100 text-slate-700 rounded-xl hover:bg-blue-600 hover:text-white font-black text-xs"
+                  >
+                    <Eye className="w-3.5 h-3.5 mr-1.5" /> 상세보기
+                  </button>
+                  <button
+                    onClick={() => setEditingEq(eq)}
+                    className="min-h-[40px] px-4 inline-flex items-center justify-center bg-slate-100 text-slate-700 rounded-xl hover:bg-amber-100 font-black text-xs"
+                  >
+                    <Edit3 className="w-3.5 h-3.5 mr-1" /> 수정
+                  </button>
+                  <button
+                    onClick={() => openManual(eq.manualUrl)}
+                    className="min-h-[40px] px-4 inline-flex items-center justify-center bg-slate-900 text-white rounded-xl hover:bg-amber-600 font-black text-xs"
+                  >
+                    매뉴얼
+                  </button>
+                </div>
+              </div>
+            );
+          })
+        ) : (
+          <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm font-bold text-slate-400">
+            일치하는 설비가 없습니다.
+          </div>
+        )}
+      </div>
+
       {/* Equipment Table */}
-      <div className="bg-white rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden">
+      <div className="hidden md:block bg-white rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[1000px]">
             <thead>
@@ -255,6 +333,19 @@ const EquipmentManager: React.FC<EquipmentManagerProps> = ({ equipment, onRefres
           id={qrItem.id} 
           type="equipment" 
           onClose={() => setQrItem(null)} 
+        />
+      )}
+
+      {isBatchQrOpen && (
+        <QRBatchPrintModal
+          title="주요 설비 자산"
+          items={filteredEquipment.map(eq => ({
+            id: eq.id,
+            title: eq.name,
+            subtitle: `${eq.orgName || ''} ${eq.location || ''}`.trim(),
+            type: 'equipment'
+          }))}
+          onClose={() => setIsBatchQrOpen(false)}
         />
       )}
 

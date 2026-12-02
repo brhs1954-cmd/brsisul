@@ -56,6 +56,7 @@ export const ApiService = {
   },
 
   async submitData(payload: { 
+    id?: string;
     org: string; 
     category: string; 
     title: string; 
@@ -78,6 +79,7 @@ export const ApiService = {
   },
 
   async updateLogData(payload: { 
+    id?: string;
     org: string; 
     category: string; 
     title: string; 
@@ -127,16 +129,30 @@ export const ApiService = {
     }
   },
 
-  async updatePath(id: string, points: any[]) {
+  async updatePath(id: string, points: any[], meta?: { name?: string; description?: string }) {
     try {
       const result = await safeFetchJson(GOOGLE_SHEET_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'UPDATE_PATH', id, points }),
+        body: JSON.stringify({ action: 'UPDATE_PATH', id, points, ...(meta || {}) }),
       }, 1);
       return { success: result?.result === 'success' };
     } catch (error) {
       console.warn('[ApiService] Path update error:', error);
+      return { success: false };
+    }
+  },
+
+  async updateFacilityStatus(id: string, status: string) {
+    try {
+      const result = await safeFetchJson(GOOGLE_SHEET_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'UPDATE_FACILITY_STATUS', id, status }),
+      }, 1);
+      return { success: result?.result === 'success' };
+    } catch (error) {
+      console.warn('[ApiService] Facility status update error:', error);
       return { success: false };
     }
   },
@@ -185,7 +201,6 @@ export const ApiService = {
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload),
       }, 1);
-      console.log('Building update result:', result);
       return { success: result?.result === 'success' };
     } catch (error) {
       console.warn('[ApiService] Update error:', error);
@@ -209,7 +224,6 @@ export const ApiService = {
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload),
       }, 1);
-      console.log('Equipment update result:', result);
       return { success: result?.result === 'success' };
     } catch (error) {
       console.warn('[ApiService] Equipment update error:', error);
@@ -232,11 +246,8 @@ export const ApiService = {
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload),
       }, 1);
-      console.log('Equipment add result:', result);
       if (result?.result === 'success') return { success: true };
       
-      // If ADD_EQUIPMENT action is not supported, try UPDATE_EQUIPMENT as fallback
-      console.warn('[ApiService] ADD_EQUIPMENT failed, trying UPDATE_EQUIPMENT fallback');
       return this.updateEquipmentInfo(info.id, info);
     } catch (error) {
       console.warn('[ApiService] Equipment add error:', error);
@@ -294,5 +305,31 @@ export const ApiService = {
       console.warn('[ApiService] Landscaping plan update error:', error);
       return { success: false };
     }
+  },
+
+  async analyzeImageWithAI(imageData: string, targetType: 'water_quality' | 'equipment' | 'maintenance', mimeType?: string) {
+    const response = await fetch('/api/ai/analyze-image', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ imageData, mimeType, targetType }),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data?.error || 'AI 이미지 분석 요청 실패');
+    }
+    return data.result;
+  },
+
+  async queryAI(question: string, context: unknown) {
+    const response = await fetch('/api/ai/query', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question, context }),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data?.error || 'AI 질의 요청 실패');
+    }
+    return data.answer as string;
   }
 };

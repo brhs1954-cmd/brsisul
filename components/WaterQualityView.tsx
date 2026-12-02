@@ -18,9 +18,13 @@ import {
   Calendar,
   Plus,
   Paperclip,
-  Settings
+  Settings,
+  Sparkles,
+  TrendingUp
 } from 'lucide-react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, Legend } from 'recharts';
 import HistoryTable from './HistoryTable';
+import { ApiService } from '../api';
 import { getCurrentKSTDateString } from '../lib/dateUtils';
 import { compressImage, getDisplayImageUrl } from '../lib/imageUtils';
 
@@ -47,6 +51,9 @@ const WaterQualityView: React.FC<WaterQualityViewProps> = ({ facilities, equipme
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isManualAddOpen, setIsManualAddOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isAiScanning, setIsAiScanning] = useState(false);
+  const [aiStatusMsg, setAiStatusMsg] = useState<string | null>(null);
+  const [selectedChartTank, setSelectedChartTank] = useState<string>('ALL');
   const [newRecord, setNewRecord] = useState<any>({ 
     recordType: 'measurement', // 'measurement' or 'cleaning'
     org: '', 
@@ -59,6 +66,7 @@ const WaterQualityView: React.FC<WaterQualityViewProps> = ({ facilities, equipme
     remarks: ''
   });
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const aiFileInputRef = React.useRef<HTMLInputElement>(null);
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
@@ -156,6 +164,65 @@ const WaterQualityView: React.FC<WaterQualityViewProps> = ({ facilities, equipme
     return equipment.filter(eq => eq.name.includes('저수조'));
   }, [equipment]);
 
+  const trendChartData = useMemo(() => {
+    return waterLogs
+      .filter(log => {
+        const hasMeasure = log.ph !== '' && log.ph !== undefined && !isNaN(Number(log.ph));
+        if (!hasMeasure) return false;
+        if (selectedChartTank === 'ALL') return true;
+        return String(log.tankName || '').includes(selectedChartTank);
+      })
+      .slice(0, 20)
+      .reverse()
+      .map(log => ({
+        date: String(log.date || '').slice(0, 10),
+        tank: log.tankName,
+        ph: Number(log.ph) || 0,
+        chlorine: Number(log.chlorine) || 0,
+        turbidity: Number(log.turbidity) || 0,
+      }));
+  }, [waterLogs, selectedChartTank]);
+
+  const handleAiScanWaterReport = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsAiScanning(true);
+    setAiStatusMsg(null);
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      try {
+        let base64 = event.target?.result as string;
+        try {
+          base64 = await compressImage(base64, 1024, 0.85);
+        } catch {
+          // keep original
+        }
+        const extracted = await ApiService.analyzeImageWithAI(base64, 'water_quality', file.type);
+        setNewRecord((prev: any) => ({
+          ...prev,
+          date: extracted.date || prev.date,
+          ph: extracted.ph || prev.ph,
+          chlorine: extracted.chlorine || prev.chlorine,
+          turbidity: extracted.turbidity || prev.turbidity,
+          temperature: extracted.temperature || prev.temperature,
+          worker: extracted.worker || prev.worker,
+          remarks: extracted.remarks || prev.remarks,
+          file: {
+            name: file.name,
+            type: file.type,
+            data: base64,
+          },
+        }));
+        setAiStatusMsg('사진에서 수질 수치를 자동으로 인식하여 입력했습니다.');
+      } catch (err: any) {
+        setAiStatusMsg(err?.message || 'AI 수질 이미지 분석 중 오류가 발생했습니다.');
+      } finally {
+        setIsAiScanning(false);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleAddWaterLog = async (data: any) => {
     await onAddLog('WATER_QUALITY', {
       org: data.org,
@@ -175,14 +242,14 @@ const WaterQualityView: React.FC<WaterQualityViewProps> = ({ facilities, equipme
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
       {/* Header & Overall Status */}
-      <div className="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="flex items-center space-x-5">
-          <div className="bg-blue-600 p-4 rounded-2xl shadow-xl shadow-blue-100">
-            <Droplets className="w-8 h-8 text-white" />
+      <div className="bg-white p-5 md:p-8 rounded-3xl md:rounded-[2.5rem] shadow-sm border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
+        <div className="flex items-center space-x-3.5 md:space-x-5">
+          <div className="bg-blue-600 p-3 md:p-4 rounded-2xl shadow-xl shadow-blue-100 shrink-0">
+            <Droplets className="w-6 h-6 md:w-8 md:h-8 text-white" />
           </div>
-          <div>
-            <h2 className="text-2xl font-black text-slate-900 tracking-tight">저수조 위생 및 수질 모니터링</h2>
-            <p className="text-sm text-slate-500 mt-1 font-medium">설비 마스터 데이터의 저수조 자산을 실시간으로 추적합니다.</p>
+          <div className="min-w-0">
+            <h2 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight">저수조 위생 및 수질 모니터링</h2>
+            <p className="text-xs md:text-sm text-slate-500 mt-1 font-medium">설비 마스터 데이터의 저수조 자산을 실시간으로 추적합니다.</p>
           </div>
         </div>
         <div className="flex items-center space-x-4">
@@ -217,6 +284,48 @@ const WaterQualityView: React.FC<WaterQualityViewProps> = ({ facilities, equipme
           </div>
         ))}
       </div>
+
+      {/* Water Quality Trend Chart */}
+      {trendChartData.length > 0 && (
+        <div className="bg-white p-5 md:p-8 rounded-3xl md:rounded-[2.5rem] shadow-sm border border-slate-100">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-blue-600" /> 수질 추이 및 법정 기준 모니터링
+              </h3>
+              <p className="text-xs text-slate-400 font-medium mt-0.5">
+                최근 측정 이력 기반 pH(5.8~8.5), 잔류염소(0.1~4.0mg/L), 탁도(0.5 NTU 이하) 변화
+              </p>
+            </div>
+            <select
+              value={selectedChartTank}
+              onChange={(e) => setSelectedChartTank(e.target.value)}
+              className="px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-black text-slate-700 outline-none"
+            >
+              <option value="ALL">전체 저수조 보기</option>
+              {waterTanks.map(t => (
+                <option key={t.id} value={t.name}>{t.name}</option>
+              ))}
+            </select>
+          </div>
+          <div className="h-[260px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={trendChartData}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                <XAxis dataKey="date" tick={{ fontSize: 11, fontWeight: 600, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fontWeight: 600, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ borderRadius: '14px', border: 'none', boxShadow: '0 10px 25px -5px rgb(0 0 0 / 0.1)', fontSize: '12px', fontWeight: 700 }} />
+                <Legend wrapperStyle={{ fontSize: '12px', fontWeight: 700 }} />
+                <ReferenceLine y={8.5} stroke="#ef4444" strokeDasharray="4 4" />
+                <ReferenceLine y={5.8} stroke="#ef4444" strokeDasharray="4 4" />
+                <Line type="monotone" dataKey="ph" name="pH" stroke="#3b82f6" strokeWidth={2.5} dot={{ r: 4 }} />
+                <Line type="monotone" dataKey="chlorine" name="잔류염소(mg/L)" stroke="#10b981" strokeWidth={2.5} dot={{ r: 4 }} />
+                <Line type="monotone" dataKey="turbidity" name="탁도(NTU)" stroke="#f59e0b" strokeWidth={2.5} dot={{ r: 4 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
 
       {/* Water Tank Monitoring List */}
       <div className="grid lg:grid-cols-2 gap-8">
@@ -293,7 +402,7 @@ const WaterQualityView: React.FC<WaterQualityViewProps> = ({ facilities, equipme
                   </div>
                 </div>
                 
-                <div className="p-8 flex flex-col md:flex-row gap-8">
+                <div className="p-5 md:p-8 flex flex-col md:flex-row gap-5 md:gap-8">
                   {/* Left: Photos */}
                   <div className="w-full md:w-48 space-y-4">
                     <div className="relative aspect-square bg-slate-100 rounded-[2rem] border border-slate-200 overflow-hidden group/img cursor-zoom-in shadow-inner"
@@ -399,17 +508,17 @@ const WaterQualityView: React.FC<WaterQualityViewProps> = ({ facilities, equipme
       </div>
 
       {/* Manual Check Card */}
-      <div className="bg-blue-50 border-2 border-dashed border-blue-200 rounded-[2.5rem] p-10 flex flex-col items-center justify-center text-center">
-        <div className="w-16 h-16 bg-white rounded-3xl shadow-lg flex items-center justify-center text-blue-600 mb-6 border border-blue-100">
-          <ClipboardList className="w-8 h-8" />
+      <div className="bg-blue-50 border-2 border-dashed border-blue-200 rounded-3xl md:rounded-[2.5rem] p-6 md:p-10 flex flex-col items-center justify-center text-center">
+        <div className="w-14 h-14 md:w-16 md:h-16 bg-white rounded-3xl shadow-lg flex items-center justify-center text-blue-600 mb-4 md:mb-6 border border-blue-100">
+          <ClipboardList className="w-7 h-7 md:w-8 md:h-8" />
         </div>
-        <h3 className="text-xl font-black text-slate-800 mb-2">저수조 위생 수기 점검</h3>
-        <p className="text-xs text-slate-500 font-bold leading-relaxed mb-8 max-w-sm uppercase tracking-widest">
+        <h3 className="text-lg md:text-xl font-black text-slate-800 mb-2">저수조 위생 수기 점검</h3>
+        <p className="text-xs text-slate-500 font-bold leading-relaxed mb-6 md:mb-8 max-w-sm uppercase tracking-widest">
           Manual Health Inspection Input
         </p>
         <button 
           onClick={() => openAddModal()}
-          className="px-10 py-4 bg-slate-900 text-white rounded-2xl font-black text-xs shadow-2xl hover:bg-blue-600 transition-all flex items-center"
+          className="w-full sm:w-auto px-8 md:px-10 py-3.5 md:py-4 bg-slate-900 text-white rounded-2xl font-black text-xs shadow-2xl hover:bg-blue-600 transition-all flex items-center justify-center"
         >
           수질 데이터 수기 등록하기 <Maximize2 className="w-4 h-4 ml-2" />
         </button>
@@ -430,9 +539,9 @@ const WaterQualityView: React.FC<WaterQualityViewProps> = ({ facilities, equipme
 
       {/* Add Modal */}
       {isManualAddOpen && (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[92dvh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+            <div className="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50 shrink-0">
               <h3 className="text-lg font-black text-slate-900">
                 {newRecord.recordType === 'measurement' ? '수질 측정 기록 추가' : '저수조 청소 기록 추가'}
               </h3>
@@ -440,7 +549,7 @@ const WaterQualityView: React.FC<WaterQualityViewProps> = ({ facilities, equipme
                 <X className="w-5 h-5 text-slate-500" />
               </button>
             </div>
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1">
               <div className="flex bg-slate-100 p-1.5 rounded-2xl mb-2">
                 <button
                   type="button"
@@ -457,6 +566,30 @@ const WaterQualityView: React.FC<WaterQualityViewProps> = ({ facilities, equipme
                   청소 이력
                 </button>
               </div>
+
+              {newRecord.recordType === 'measurement' && (
+                <div className="space-y-1.5">
+                  <button
+                    type="button"
+                    disabled={isAiScanning}
+                    onClick={() => aiFileInputRef.current?.click()}
+                    className="w-full py-2.5 bg-slate-900 text-white rounded-2xl text-xs font-black hover:bg-blue-600 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                  >
+                    {isAiScanning ? <RefreshCcw className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4 text-amber-400" />}
+                    {isAiScanning ? '계측기/성적서 사진 분석 중...' : 'AI 계측기·성적서 사진 자동입력'}
+                  </button>
+                  <input
+                    type="file"
+                    ref={aiFileInputRef}
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleAiScanWaterReport}
+                  />
+                  {aiStatusMsg && (
+                    <p className="text-[11px] font-bold text-blue-600 bg-blue-50 px-3 py-2 rounded-xl">{aiStatusMsg}</p>
+                  )}
+                </div>
+              )}
 
               <div className="space-y-1.5">
                 <label className="text-xs font-black text-slate-500 ml-1">저수조 명</label>

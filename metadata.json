@@ -3,5 +3,8 @@
   "description": "A comprehensive mobile-responsive management system for Boryeong Haksa Social Welfare Foundation, featuring interactive mapping, maintenance logs, landscaping management, and parking control.",
   "requestFramePermissions": [
     "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
   ]
 }

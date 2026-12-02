@@ -181,10 +181,20 @@ function doPost(e) {
     const data = targetSheet.getDataRange().getValues();
     const headers = data[0].map(h => String(h).trim());
     const colPoints = headers.indexOf("points") + 1;
+    const colDesc = headers.indexOf("description") + 1;
+    const colName = headers.indexOf("name") + 1;
     const idToUpdate = String(params.id).trim();
     for (let i = 1; i < data.length; i++) {
-        if (String(data[i][0]).trim() === idToUpdate && colPoints > 0) {
-            targetSheet.getRange(i + 1, colPoints).setValue(JSON.stringify(params.points));
+        if (String(data[i][0]).trim() === idToUpdate) {
+            if (colPoints > 0 && params.points) {
+              targetSheet.getRange(i + 1, colPoints).setValue(JSON.stringify(params.points));
+            }
+            if (colDesc > 0 && params.description !== undefined) {
+              targetSheet.getRange(i + 1, colDesc).setValue(params.description);
+            }
+            if (colName > 0 && params.name !== undefined) {
+              targetSheet.getRange(i + 1, colName).setValue(params.name);
+            }
             return ContentService.createTextOutput(JSON.stringify({result: "success"})).setMimeType(ContentService.MimeType.JSON);
         }
     }
@@ -192,8 +202,22 @@ function doPost(e) {
 
   if (action === "SAVE_PATH") {
     const p = params.path || params;
-    if (targetSheet.getLastRow() === 0) targetSheet.appendRow(["id", "name", "type", "color", "points", "timestamp"]);
-    targetSheet.appendRow([p.id, p.name, p.type, p.color, JSON.stringify(p.points), Utilities.formatDate(new Date(), "GMT+9", "yyyy-MM-dd HH:mm:ss")]);
+    if (targetSheet.getLastRow() === 0) targetSheet.appendRow(["id", "name", "type", "color", "points", "description", "timestamp"]);
+    const headers = targetSheet.getRange(1, 1, 1, Math.max(1, targetSheet.getLastColumn())).getValues()[0].map(h => String(h).trim());
+    if (headers.indexOf("description") === -1) {
+      targetSheet.getRange(1, headers.length + 1).setValue("description");
+    }
+    const updatedHeaders = targetSheet.getRange(1, 1, 1, targetSheet.getLastColumn()).getValues()[0].map(h => String(h).trim());
+    const pathMap = {
+      "id": p.id,
+      "name": p.name,
+      "type": p.type,
+      "color": p.color,
+      "points": JSON.stringify(p.points),
+      "description": p.description || "",
+      "timestamp": Utilities.formatDate(new Date(), "GMT+9", "yyyy-MM-dd HH:mm:ss")
+    };
+    targetSheet.appendRow(updatedHeaders.map(h => pathMap[h] !== undefined ? pathMap[h] : ""));
     return ContentService.createTextOutput(JSON.stringify({result: "success"})).setMimeType(ContentService.MimeType.JSON);
   }
 
@@ -250,6 +274,12 @@ function doPost(e) {
   let updateMap = {};
   if (action === "UPDATE_POSITION" || action === "UPDATE_EQUIPMENT_POSITION") {
     updateMap = {"coordX": params.coordX, "coordY": params.coordY, "x": params.coordX, "y": params.coordY};
+  } else if (action === "UPDATE_FACILITY_STATUS") {
+    if (headers.indexOf("상태") === -1 && headers.indexOf("status") === -1) {
+      targetSheet.getRange(1, headers.length + 1).setValue("상태");
+      headers.push("상태");
+    }
+    updateMap = { "상태": params.status, "status": params.status };
   } else if (action === "UPDATE_BUILDING") {
     const info = params.info || {};
     let photoUrl = info.photoUrl || "";
@@ -280,6 +310,8 @@ function doPost(e) {
       "buildingLedgerUrl": info.buildingLedgerUrl,
       "photoUrl": photoUrl,
       "사진": photoUrl,
+      "상태": info.status,
+      "status": info.status,
       "coordX": params.coordX || info.x,
       "coordY": params.coordY || info.y
     };
@@ -347,75 +379,80 @@ function doPost(e) {
     const data = logSheet.getDataRange().getValues();
     const headers = data[0].map(h => String(h).trim());
     
-    // Find the row to update. 
-    // Since we don't have a reliable ID stored in the sheet yet, we match by key fields (org, date/year, title)
-    // For older records, timestamp might be the best unique identifier if available.
+    const idColIndex = headers.indexOf("id");
+    const targetIdParam = String(params.id || val.id || "").trim();
     let targetRowIndex = -1;
-    
-    for (let i = 1; i < data.length; i++) {
-        const row = data[i];
-        let match = false;
-        
-        // Helper for flexible matching
-        const isMatch = (sheetVal, paramVal) => {
-          if (!paramVal) return !sheetVal;
-          let s = String(sheetVal || "").trim();
-          let p = String(paramVal || "").trim();
-          
-          // Date handling: try to normalize to yyyy-MM-dd
-          if (sheetVal instanceof Date) {
-            s = Utilities.formatDate(sheetVal, "GMT+9", "yyyy-MM-dd");
-          } else if (s.match(/^\d{4}-\d{2}-\d{2}/)) {
-            s = s.substring(0, 10);
-          }
-          
-          if (p.match(/^\d{4}-\d{2}-\d{2}/)) {
-            p = p.substring(0, 10);
-          }
-          
-          return s === p;
-        };
 
-        const originalTitle = params.originalTitle || params.title;
-        const originalDate = params.originalDate || val.date;
-        const originalOrg = params.originalOrg || params.org;
-        
-        if (params.category === "CONSTRUCTION_RESULTS") {
-            // Match by year and title and amount
-            const yearIndex = headers.indexOf("연도별");
-            const titleIndex = headers.indexOf("사업명");
-            if (yearIndex > -1 && titleIndex > -1 && isMatch(row[yearIndex], originalDate) && isMatch(row[titleIndex], originalTitle)) {
-                match = true;
-            }
-        } else if (params.category === "WATER_QUALITY") {
-            // Match by tank name and date
-            const tankIndex = headers.indexOf("저수조 명");
-            const dateIndex = headers.indexOf("날짜");
-            if (tankIndex > -1 && dateIndex > -1 && isMatch(row[tankIndex], originalOrg) && isMatch(row[dateIndex], originalDate)) {
-                match = true;
-            }
-        } else {
-            // CONSTRUCTION, LANDSCAPING: Match by org, date, and title
-            const orgIndex = headers.indexOf("대상 시설");
-            const dateIndex = headers.indexOf("날짜 / 기간");
-            const titleIndex = headers.indexOf("작업/공사명");
-            if (orgIndex > -1 && dateIndex > -1 && titleIndex > -1 && 
-                isMatch(row[orgIndex], originalOrg) && 
-                isMatch(row[dateIndex], originalDate) && 
-                isMatch(row[titleIndex], originalTitle)) {
-                match = true;
-            }
+    // 1. 고유 ID 우선 매칭
+    if (idColIndex > -1 && targetIdParam) {
+      for (let i = 1; i < data.length; i++) {
+        if (String(data[i][idColIndex] || "").trim() === targetIdParam) {
+          targetRowIndex = i + 1;
+          break;
         }
-        
-        if (match) {
-            targetRowIndex = i + 1;
-            break;
-        }
+      }
+    }
+
+    // 2. 기존 데이터(ID 없음) 폴백 매칭
+    if (targetRowIndex === -1) {
+      for (let i = 1; i < data.length; i++) {
+          const row = data[i];
+          let match = false;
+          
+          const isMatch = (sheetVal, paramVal) => {
+            if (!paramVal) return !sheetVal;
+            let s = String(sheetVal || "").trim();
+            let p = String(paramVal || "").trim();
+            
+            if (sheetVal instanceof Date) {
+              s = Utilities.formatDate(sheetVal, "GMT+9", "yyyy-MM-dd");
+            } else if (s.match(/^\d{4}-\d{2}-\d{2}/)) {
+              s = s.substring(0, 10);
+            }
+            
+            if (p.match(/^\d{4}-\d{2}-\d{2}/)) {
+              p = p.substring(0, 10);
+            }
+            
+            return s === p;
+          };
+
+          const originalTitle = params.originalTitle || params.title;
+          const originalDate = params.originalDate || val.date;
+          const originalOrg = params.originalOrg || params.org;
+          
+          if (params.category === "CONSTRUCTION_RESULTS") {
+              const yearIndex = headers.indexOf("연도별");
+              const titleIndex = headers.indexOf("사업명");
+              if (yearIndex > -1 && titleIndex > -1 && isMatch(row[yearIndex], originalDate) && isMatch(row[titleIndex], originalTitle)) {
+                  match = true;
+              }
+          } else if (params.category === "WATER_QUALITY") {
+              const tankIndex = headers.indexOf("저수조 명");
+              const dateIndex = headers.indexOf("날짜");
+              if (tankIndex > -1 && dateIndex > -1 && isMatch(row[tankIndex], originalOrg) && isMatch(row[dateIndex], originalDate)) {
+                  match = true;
+              }
+          } else {
+              const orgIndex = headers.indexOf("대상 시설");
+              const dateIndex = headers.indexOf("날짜 / 기간");
+              const titleIndex = headers.indexOf("작업/공사명");
+              if (orgIndex > -1 && dateIndex > -1 && titleIndex > -1 && 
+                  isMatch(row[orgIndex], originalOrg) && 
+                  isMatch(row[dateIndex], originalDate) && 
+                  isMatch(row[titleIndex], originalTitle)) {
+                  match = true;
+              }
+          }
+          
+          if (match) {
+              targetRowIndex = i + 1;
+              break;
+          }
+      }
     }
     
     if (targetRowIndex === -1) {
-        // If no match found, append as new instead? Or return error.
-        // User expected edit, so return error for transparency.
         return ContentService.createTextOutput(JSON.stringify({result: "error", message: "Matching record not found for update"})).setMimeType(ContentService.MimeType.JSON);
     }
     
@@ -442,16 +479,18 @@ function doPost(e) {
     return ContentService.createTextOutput(JSON.stringify({result: "success"})).setMimeType(ContentService.MimeType.JSON);
   } else if (action === "LOG") {
     const val = params.value || {};
+    const recordId = params.id || val.id || ("REC-" + Date.now() + "-" + Math.floor(Math.random() * 1000));
     const fileUrl = uploadFile(val.fileData || val.file?.data, val.fileName || val.file?.name, val.fileType || val.file?.type, params.org);
     let logSheetName = "log";
-    let headings = ["timestamp", "org", "category", "title", "value"];
+    let headings = ["id", "timestamp", "org", "category", "title", "value"];
     
     // Define expected columns and data map based on category
     let dataMap = {};
     if (params.category === "CONSTRUCTION") {
       logSheetName = "공사관리";
-      headings = ["대상 시설", "날짜 / 기간", "작업/공사명", "담당자 / 업체", "첨부파일", "timestamp"];
+      headings = ["id", "대상 시설", "날짜 / 기간", "작업/공사명", "담당자 / 업체", "첨부파일", "timestamp"];
       dataMap = {
+        "id": recordId,
         "대상 시설": params.org,
         "날짜 / 기간": val.date || "",
         "작업/공사명": params.title || "",
@@ -461,8 +500,9 @@ function doPost(e) {
       };
     } else if (params.category === "LANDSCAPING") {
       logSheetName = "조경관리";
-      headings = ["대상 시설", "날짜 / 기간", "작업/공사명", "담당자 / 업체", "첨부파일", "timestamp"];
+      headings = ["id", "대상 시설", "날짜 / 기간", "작업/공사명", "담당자 / 업체", "첨부파일", "timestamp"];
       dataMap = {
+        "id": recordId,
         "대상 시설": params.org,
         "날짜 / 기간": val.date || "",
         "작업/공사명": params.title || "",
@@ -472,8 +512,9 @@ function doPost(e) {
       };
     } else if (params.category === "WATER_QUALITY") {
       logSheetName = "수질관리";
-      headings = ["저수조 명", "날짜", "pH", "잔류염소", "탁도", "수온", "담당자", "비고/청소내용", "첨부파일", "timestamp"];
+      headings = ["id", "저수조 명", "날짜", "pH", "잔류염소", "탁도", "수온", "담당자", "비고/청소내용", "첨부파일", "timestamp"];
       dataMap = {
+        "id": recordId,
         "저수조 명": params.org,
         "날짜": val.date || "",
         "pH": val.ph || "",
@@ -487,8 +528,9 @@ function doPost(e) {
       };
     } else if (params.category === "CONSTRUCTION_RESULTS") {
       logSheetName = "공사실적";
-      headings = ["시설명", "연도별", "사업명", "사업량", "공사업자", "주요내용", "예산액(설계)", "계약액", "설계변경", "정산액", "비고", "첨부파일", "timestamp"];
+      headings = ["id", "시설명", "연도별", "사업명", "사업량", "공사업자", "주요내용", "예산액(설계)", "계약액", "설계변경", "정산액", "비고", "첨부파일", "timestamp"];
       dataMap = {
+        "id": recordId,
         "시설명": val.type || "",
         "연도별": val.year || "",
         "사업명": params.title || "",
@@ -505,6 +547,7 @@ function doPost(e) {
       };
     } else {
       dataMap = {
+        "id": recordId,
         "timestamp": Utilities.formatDate(new Date(), "GMT+9", "yyyy-MM-dd HH:mm:ss"),
         "org": params.org,
         "category": params.category,
@@ -734,5 +777,124 @@ ${appUrl}
     console.log(`Sent notification for ${category} to ${emails.length} recipients.`);
   } catch (err) {
     console.error("Email notification error: " + err.toString());
+  }
+}
+
+/**
+ * [시간 기반 트리거용] 매일 오전 9시 정기/법정 점검 D-Day 사전 알림 발송
+ * Apps Script 에디터 -> 트리거(시계 아이콘) -> sendDailyInspectionReminders 매일 오전 9시~10시 등록
+ */
+function sendDailyInspectionReminders() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const infoSheet = ss.getSheetByName("info");
+    if (!infoSheet) return;
+    const infoData = infoSheet.getDataRange().getValues();
+    const emails = [];
+    for (let i = 1; i < infoData.length; i++) {
+      const email = String(infoData[i][5] || "").trim();
+      if (email && email.indexOf("@") > -1) emails.push(email);
+    }
+    if (emails.length === 0) return;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const alerts = [];
+
+    // 1. 차량 차기검사일 (14일 이내 또는 초과)
+    const vehicleSheet = ss.getSheetByName("차량현황");
+    if (vehicleSheet && vehicleSheet.getLastRow() > 1) {
+      const vData = vehicleSheet.getDataRange().getValues();
+      const vHeaders = vData[0].map(h => String(h).trim());
+      const plateIdx = vHeaders.indexOf("차량번호");
+      const modelIdx = vHeaders.indexOf("차종") > -1 ? vHeaders.indexOf("차종") : vHeaders.indexOf("모델/차종");
+      const nextIdx = vHeaders.indexOf("차기검사");
+      if (nextIdx > -1) {
+        for (let i = 1; i < vData.length; i++) {
+          const rawDate = vData[i][nextIdx];
+          if (!rawDate) continue;
+          const d = new Date(rawDate);
+          if (isNaN(d.getTime())) continue;
+          d.setHours(0, 0, 0, 0);
+          const diffDays = Math.ceil((d.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+          if (diffDays <= 14) {
+            const label = diffDays < 0 ? (`만료 ${Math.abs(diffDays)}일 경과`) : (diffDays === 0 ? "오늘 만료" : `D-${diffDays}`);
+            alerts.push(`[차량검사/${label}] ${vData[i][plateIdx] || ""} (${modelIdx > -1 ? vData[i][modelIdx] : ""}) - 예정일: ${Utilities.formatDate(d, "GMT+9", "yyyy-MM-dd")}`);
+          }
+        }
+      }
+    }
+
+    // 2. 건축물 안전진단 (최종진단일 기준 335일 이상 경과)
+    const bldSheet = ss.getSheetByName("건축물관리");
+    if (bldSheet && bldSheet.getLastRow() > 1) {
+      const bData = bldSheet.getDataRange().getValues();
+      const bHeaders = bData[0].map(h => String(h).trim());
+      const nameIdx = bHeaders.indexOf("name") > -1 ? bHeaders.indexOf("name") : bHeaders.indexOf("시설명");
+      const checkIdx = bHeaders.indexOf("최종안전진단일") > -1 ? bHeaders.indexOf("최종안전진단일") : bHeaders.indexOf("lastSafetyCheck");
+      if (checkIdx > -1 && nameIdx > -1) {
+        for (let i = 1; i < bData.length; i++) {
+          const rawDate = bData[i][checkIdx];
+          if (!rawDate) continue;
+          const d = new Date(rawDate);
+          if (isNaN(d.getTime())) continue;
+          const elapsed = Math.floor((today.getTime() - d.getTime()) / (1000 * 60 * 60 * 24));
+          if (elapsed >= 335) {
+            alerts.push(`[건축물 안전진단] ${bData[i][nameIdx]} - 최종진단 후 ${elapsed}일 경과`);
+          }
+        }
+      }
+    }
+
+    // 3. 저수조 반기 청소/점검 도래 (165일 이상 경과)
+    const waterSheet = ss.getSheetByName("수질관리");
+    if (waterSheet && waterSheet.getLastRow() > 1) {
+      const wData = waterSheet.getDataRange().getValues();
+      const wHeaders = wData[0].map(h => String(h).trim());
+      const tankIdx = wHeaders.indexOf("저수조 명");
+      const dateIdx = wHeaders.indexOf("날짜");
+      if (tankIdx > -1 && dateIdx > -1) {
+        const latestByTank = {};
+        for (let i = 1; i < wData.length; i++) {
+          const tank = String(wData[i][tankIdx] || "").trim();
+          const d = new Date(wData[i][dateIdx]);
+          if (!tank || isNaN(d.getTime())) continue;
+          if (!latestByTank[tank] || d.getTime() > latestByTank[tank].getTime()) {
+            latestByTank[tank] = d;
+          }
+        }
+        Object.keys(latestByTank).forEach(tank => {
+          const elapsed = Math.floor((today.getTime() - latestByTank[tank].getTime()) / (1000 * 60 * 60 * 24));
+          if (elapsed >= 165) {
+            alerts.push(`[저수조 점검/청소] ${tank} - 최종 기록 후 ${elapsed}일 경과`);
+          }
+        });
+      }
+    }
+
+    if (alerts.length === 0) return;
+
+    const dateStr = Utilities.formatDate(today, "GMT+9", "yyyy-MM-dd");
+    const subject = `[보령학사 예방점검 알림] ${dateStr} 점검 도래 및 기한 임박 ${alerts.length}건`;
+    const listHtml = alerts.map(item => `<li style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; color: #1e293b; font-size: 14px;">${item}</li>`).join("");
+    const htmlBody = `
+      <div style="font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #cbd5e1; border-radius: 16px; overflow: hidden; background: #ffffff;">
+        <div style="background: #0f172a; padding: 24px; text-align: center;">
+          <h1 style="color: #ffffff; margin: 0; font-size: 20px;">[정기] 보령학사 시설·차량·수질 점검 알림</h1>
+        </div>
+        <div style="padding: 28px;">
+          <p style="color: #475569; font-size: 14px; margin-top: 0;">금일(${dateStr}) 기준 점검 주기가 도래했거나 기한이 임박한 항목입니다.</p>
+          <ul style="list-style: none; padding: 0; margin: 16px 0 24px 0;">${listHtml}</ul>
+          <div style="text-align: center;">
+            <a href="https://brsisul.vercel.app" style="display: inline-block; background: #2563eb; color: #ffffff; padding: 12px 24px; border-radius: 10px; text-decoration: none; font-weight: 700;">통합관리 시스템 바로가기</a>
+          </div>
+        </div>
+      </div>
+    `;
+    const plainBody = `[보령학사 예방점검 알림 - ${dateStr}]\n\n` + alerts.join("\n");
+
+    GmailApp.sendEmail(emails.join(","), subject, plainBody, { htmlBody });
+  } catch (err) {
+    console.error("Daily reminder error: " + err.toString());
   }
 }

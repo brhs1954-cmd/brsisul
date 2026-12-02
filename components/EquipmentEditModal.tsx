@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Equipment } from '../types';
-import { X, Save, RefreshCw, Zap, Settings, Camera, Upload, Trash2, Image as ImageIcon, MessageSquare, MapPin, Phone, Truck } from 'lucide-react';
+import { X, Save, RefreshCw, Zap, Settings, Camera, Upload, Trash2, Image as ImageIcon, MessageSquare, MapPin, Phone, Truck, Sparkles } from 'lucide-react';
 import { ApiService } from '../api';
 import { compressImage } from '../lib/imageUtils';
 
@@ -34,7 +34,10 @@ const EquipmentEditModal: React.FC<EquipmentEditModalProps> = ({
   });
   
   const [isSaving, setIsSaving] = useState(false);
+  const [isAiAnalyzing, setIsAiAnalyzing] = useState(false);
+  const [aiMessage, setAiMessage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const aiInputRef = useRef<HTMLInputElement>(null);
 
   const getImageUrl = (url: string) => {
     if (!url) return null;
@@ -99,6 +102,41 @@ const EquipmentEditModal: React.FC<EquipmentEditModalProps> = ({
   const removePhoto = () => {
     setFormData(prev => ({ ...prev, photoUrl: '' }));
     if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const handleAiNameplateScan = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsAiAnalyzing(true);
+    setAiMessage(null);
+    const reader = new FileReader();
+    reader.onloadend = async () => {
+      try {
+        let base64 = reader.result as string;
+        try {
+          base64 = await compressImage(base64, 1024, 0.85);
+        } catch {
+          // keep original
+        }
+        const extracted = await ApiService.analyzeImageWithAI(base64, 'equipment', file.type);
+        setFormData(prev => ({
+          ...prev,
+          name: prev.name || extracted.name || '',
+          specs: extracted.specs ? (prev.specs ? `${prev.specs}\n${extracted.specs}` : extracted.specs) : prev.specs,
+          installDate: prev.installDate || extracted.installDate || '',
+          cycle: prev.cycle || extracted.cycle || '',
+          asCompany: prev.asCompany || extracted.asCompany || '',
+          asTel: prev.asTel || extracted.asTel || '',
+          remarks: extracted.remarks ? (prev.remarks ? `${prev.remarks}\n${extracted.remarks}` : extracted.remarks) : prev.remarks,
+        }));
+        setAiMessage('명판/사진에서 설비 제원을 자동 입력했습니다.');
+      } catch (err: any) {
+        setAiMessage(err?.message || 'AI 명판 인식 중 오류가 발생했습니다.');
+      } finally {
+        setIsAiAnalyzing(false);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -182,12 +220,20 @@ const EquipmentEditModal: React.FC<EquipmentEditModalProps> = ({
                   </div>
                 )}
               </div>
-              <div className="flex-1 space-y-4">
+              <div className="flex-1 space-y-3">
                 <button type="button" onClick={() => fileInputRef.current?.click()} className="w-full px-4 py-3 bg-slate-900 text-white rounded-2xl text-[11px] font-black hover:bg-blue-600 transition-all flex items-center justify-center">
                   <Upload className="w-4 h-4 mr-2" /> 사진 파일 선택
                 </button>
+                <button type="button" disabled={isAiAnalyzing} onClick={() => aiInputRef.current?.click()} className="w-full px-4 py-3 bg-amber-500 text-white rounded-2xl text-[11px] font-black hover:bg-amber-600 transition-all flex items-center justify-center disabled:opacity-50">
+                  {isAiAnalyzing ? <RefreshCw className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
+                  {isAiAnalyzing ? 'AI 명판 분석 중...' : 'AI 명판/장비 사진 자동입력'}
+                </button>
                 <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*,application/pdf" className="hidden" />
-                <div className="space-y-1.5 pt-2">
+                <input type="file" ref={aiInputRef} onChange={handleAiNameplateScan} accept="image/*" className="hidden" />
+                {aiMessage && (
+                  <p className="text-[11px] font-bold text-blue-600 bg-blue-50 px-3 py-2 rounded-xl">{aiMessage}</p>
+                )}
+                <div className="space-y-1.5 pt-1">
                   <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1">사진 URL (J열 연동)</label>
                   <input name="photoUrl" value={formData.photoUrl.startsWith('data:') ? '이미지 파일 첨부됨' : formData.photoUrl} onChange={handleChange} className="w-full bg-slate-50 border border-slate-100 rounded-xl px-4 py-2 text-[10px] font-bold text-slate-500" />
                 </div>

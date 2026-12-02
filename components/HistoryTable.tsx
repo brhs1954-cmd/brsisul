@@ -1,7 +1,7 @@
 
 import React, { useState, useRef, useMemo } from 'react';
 import { Hotspot } from '../types';
-import { Search, Filter, Download, MoreVertical, Calendar, User, Tag, Plus, X, Paperclip, ExternalLink, Eye, MapPin, HardHat, Droplets, Activity, Thermometer, CheckCircle2, Edit } from 'lucide-react';
+import { Search, Download, MoreVertical, Calendar, User, Tag, Plus, X, Paperclip, ExternalLink, Eye, MapPin, HardHat, Droplets, Activity, Thermometer, CheckCircle2, Edit } from 'lucide-react';
 import { getCurrentKSTDateString } from '../lib/dateUtils';
 import { compressImage, getDisplayImageUrl } from '../lib/imageUtils';
 
@@ -329,9 +329,9 @@ const HistoryTable: React.FC<HistoryTableProps> = ({ title, type, facilities, re
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <h2 className="text-xl font-bold text-slate-900">{title}</h2>
-        <div className="flex gap-2">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <h2 className="text-lg md:text-xl font-bold text-slate-900">{title}</h2>
+        <div className="flex flex-wrap gap-2">
           {(type === 'construction' || type === 'landscaping' || type === 'water_quality' || type === 'construction_results') && (
             <button 
               onClick={() => {
@@ -362,19 +362,16 @@ const HistoryTable: React.FC<HistoryTableProps> = ({ title, type, facilities, re
                 });
                 setIsAddModalOpen(true);
               }}
-              className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-colors shadow-sm"
+              className="min-h-[40px] flex items-center px-4 py-2 bg-blue-600 text-white rounded-xl text-xs md:text-sm font-bold hover:bg-blue-700 transition-colors shadow-sm whitespace-nowrap shrink-0"
             >
-              <Plus className="w-4 h-4 mr-2" /> {type === 'water_quality' ? '측정 기록 추가' : '실적 추가'}
+              <Plus className="w-4 h-4 mr-1.5" /> {type === 'water_quality' ? '측정 기록 추가' : '실적 추가'}
             </button>
           )}
-          <button className="flex items-center px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50 transition-colors shadow-sm">
-            <Filter className="w-4 h-4 mr-2" /> 필터
-          </button>
           <button 
             onClick={handleExport}
-            className="flex items-center px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50 transition-colors shadow-sm"
+            className="min-h-[40px] flex items-center px-4 py-2 bg-white border border-slate-200 rounded-xl text-xs md:text-sm font-bold text-slate-600 hover:bg-slate-50 transition-colors shadow-sm whitespace-nowrap shrink-0"
           >
-            <Download className="w-4 h-4 mr-2" /> 내보내기
+            <Download className="w-4 h-4 mr-1.5" /> CSV 내보내기
           </button>
         </div>
       </div>
@@ -391,7 +388,71 @@ const HistoryTable: React.FC<HistoryTableProps> = ({ title, type, facilities, re
           />
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Card View */}
+        <div className="md:hidden divide-y divide-slate-100">
+          {filteredRecords.map((record: any, index: number) => {
+            const link = record.fileUrl || record.attachedFile || record.첨부파일 || record.drive || record.file;
+            const altLink = (record.remarks && String(record.remarks).startsWith('http')) ? record.remarks : null;
+            const finalLink = (link && String(link).startsWith('http')) ? link : altLink;
+            return (
+              <div key={`${record.id}-m-${index}`} className="p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
+                  <span className="font-bold text-blue-700">
+                    {type === 'construction_results' ? record.type || '일반' : record.facilityName}
+                  </span>
+                  <span className="tabular-nums">{record.date || record.period}</span>
+                </div>
+                <div className="text-sm font-bold text-slate-900">
+                  {type === 'water_quality' ? (
+                    <div className="space-y-1">
+                      {record.remarks && <div>{record.remarks}</div>}
+                      {(!record.remarks || record.ph) && (
+                        <div className="text-xs font-medium text-slate-600 tabular-nums">
+                          pH {record.ph} · 잔류염소 {record.chlorine} · 탁도 {record.turbidity} · {record.temperature}°C
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    record.description || record.title
+                  )}
+                </div>
+                <div className="flex items-center justify-between text-xs text-slate-500">
+                  <span>{record.worker || record.contractor || '-'}</span>
+                  {type === 'construction_results' && (
+                    <span className="font-bold text-emerald-700 tabular-nums">정산 {formatCurrency(record.settlement)}</span>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {finalLink && (
+                    <a
+                      href={String(finalLink)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-[38px] inline-flex items-center px-3 py-1.5 bg-blue-50 text-blue-700 rounded-xl text-xs font-bold border border-blue-100"
+                    >
+                      <Paperclip className="w-3.5 h-3.5 mr-1" /> 첨부
+                    </a>
+                  )}
+                  <button
+                    onClick={() => handleEditClick(record)}
+                    className="min-h-[38px] inline-flex items-center px-3 py-1.5 bg-amber-50 text-amber-700 rounded-xl text-xs font-bold"
+                  >
+                    <Edit className="w-3.5 h-3.5 mr-1" /> 수정
+                  </button>
+                  <button
+                    onClick={() => setSelectedRecord(record)}
+                    className="min-h-[38px] inline-flex items-center px-3 py-1.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold ml-auto"
+                  >
+                    <Eye className="w-3.5 h-3.5 mr-1" /> 상세
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[600px]">
             <thead>
               <tr className="bg-slate-50/50">
