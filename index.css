@@ -1,7 +1,23 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "NumericArial";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica Neue");
+  font-weight: 100 500;
+  font-style: normal;
+  unicode-range: U+0030-0039;
+}
+
+@font-face {
+  font-family: "NumericArial";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Arial"), local("Liberation Sans Bold"), local("Helvetica Neue Bold");
+  font-weight: 600 900;
+  font-style: normal;
+  unicode-range: U+0030-0039;
+}
+
 @theme {
-  --font-sans: "Noto Sans KR", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "NumericArial", "Arimo", "Noto Sans KR", ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Global Styles */
