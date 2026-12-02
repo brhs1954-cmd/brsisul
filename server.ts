@@ -23,6 +23,58 @@ function getGeminiClient(): GoogleGenAI | null {
   });
 }
 
+async function generateWithRetry(
+  ai: GoogleGenAI,
+  params: Omit<Parameters<GoogleGenAI['models']['generateContent']>[0], 'model'>
+) {
+  const models = ['gemini-4-hydrogen', 'gemini-3.1-flash-lite'] as const;
+  let lastError: unknown;
+
+  for (const model of models) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        return await ai.models.generateContent({ ...params, model });
+      } catch (err) {
+        lastError = err;
+        const msg = err instanceof Error ? err.message : String(err);
+        const isTransient =
+          msg.includes('503') ||
+          msg.includes('UNAVAILABLE') ||
+          msg.includes('429') ||
+          msg.includes('RESOURCE_EXHAUSTED');
+        if (!isTransient) {
+          throw err;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
+      }
+    }
+  }
+  throw lastError;
+}
+
+function formatGeminiError(err: unknown, fallback: string): { status: number; message: string } {
+  const raw = err instanceof Error ? err.message : fallback;
+  if (raw.includes('PERMISSION_DENIED') || raw.includes('API_KEY_INVALID') || raw.includes('API key not valid')) {
+    return {
+      status: 403,
+      message: 'GEMINI_API_KEY가 유효하지 않거나 권한이 없습니다. Settings > Secrets에서 API 키를 확인해 주세요.',
+    };
+  }
+  if (raw.includes('RESOURCE_EXHAUSTED') || raw.includes('429')) {
+    return {
+      status: 429,
+      message: 'AI 요청 할당량이 일시적으로 초과되었습니다. 잠시 후 다시 시도해 주세요.',
+    };
+  }
+  if (raw.includes('503') || raw.includes('UNAVAILABLE') || raw.includes('high demand')) {
+    return {
+      status: 503,
+      message: '현재 AI 서버 요청이 일시적으로 몰려 있습니다. 잠시 후 다시 시도해 주세요.',
+    };
+  }
+  return { status: 500, message: raw || fallback };
+}
+
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '12mb' }));
@@ -67,8 +119,7 @@ async function startServer() {
       };
 
       if (targetType === 'water_quality') {
-        const response = await ai.models.generateContent({
-          model: 'gemini-4-hydrogen',
+        const response = await generateWithRetry(ai, {
           contents: {
             parts: [
               imagePart,
@@ -99,8 +150,7 @@ async function startServer() {
       }
 
       if (targetType === 'equipment') {
-        const response = await ai.models.generateContent({
-          model: 'gemini-4-hydrogen',
+        const response = await generateWithRetry(ai, {
           contents: {
             parts: [
               imagePart,
@@ -131,8 +181,7 @@ async function startServer() {
       }
 
       // Default: maintenance / inspection photo summary
-      const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
+      const response = await generateWithRetry(ai, {
         contents: {
           parts: [
             imagePart,
@@ -157,9 +206,9 @@ async function startServer() {
       const parsed = JSON.parse((response.text ?? '{}').trim());
       res.json({ result: parsed });
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : '이미지 분석 중 오류가 발생했습니다.';
-      console.error('[AI analyze-image error]', message);
-      res.status(500).json({ error: message });
+      const formatted = formatGeminiError(err, '이미지 분석 중 오류가 발생했습니다.');
+      console.error('[AI analyze-image error]', formatted.message);
+      res.status(formatted.status).json({ error: formatted.message });
     }
   });
 
@@ -186,8 +235,7 @@ async function startServer() {
 
       const serializedContext = JSON.stringify(context ?? {}).slice(0, 60000);
 
-      const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
+      const response = await generateWithRetry(ai, {
         contents: `현재 시스템 데이터(JSON 요약):\n${serializedContext}\n\n사용자 질문:\n${question.trim()}`,
         config: {
           systemInstruction:
@@ -197,9 +245,9 @@ async function startServer() {
 
       res.json({ answer: response.text ?? '답변을 생성하지 못했습니다.' });
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'AI 질의 처리 중 오류가 발생했습니다.';
-      console.error('[AI query error]', message);
-      res.status(500).json({ error: message });
+      const formatted = formatGeminiError(err, 'AI 질의 처리 중 오류가 발생했습니다.');
+      console.error('[AI query error]', formatted.message);
+      res.status(formatted.status).json({ error: formatted.message });
     }
   });
 

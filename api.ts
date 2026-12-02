@@ -313,9 +313,18 @@ export const ApiService = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ imageData, mimeType, targetType }),
     });
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data?.error || 'AI 이미지 분석 요청 실패');
+    const rawText = await response.text();
+    let data: any = null;
+    try {
+      data = rawText ? JSON.parse(rawText) : null;
+    } catch {
+      data = null;
+    }
+    if (!response.ok || !data) {
+      if (response.status === 404 || rawText.includes('The page could not be found')) {
+        throw new Error('AI 백엔드 API(/api/ai/analyze-image)를 찾을 수 없습니다. 정적 호스팅 환경이거나 서버 라우트가 배포되지 않았습니다.');
+      }
+      throw new Error(data?.error || `AI 이미지 분석 요청 실패 (HTTP ${response.status})`);
     }
     return data.result;
   },
@@ -326,9 +335,18 @@ export const ApiService = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ question, context }),
     });
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data?.error || 'AI 질의 요청 실패');
+    const rawText = await response.text();
+    let data: any = null;
+    try {
+      data = rawText ? JSON.parse(rawText) : null;
+    } catch {
+      data = null;
+    }
+    if (!response.ok || !data) {
+      if (response.status === 404 || rawText.includes('The page could not be found')) {
+        throw new Error('AI 백엔드 API(/api/ai/query)를 찾을 수 없습니다. 정적 호스팅 환경이거나 서버 라우트가 배포되지 않았습니다.');
+      }
+      throw new Error(data?.error || `AI 질의 요청 실패 (HTTP ${response.status})`);
     }
     return data.answer as string;
   }
